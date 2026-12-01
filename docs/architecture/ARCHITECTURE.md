@@ -117,3 +117,26 @@ flowchart TD
   - Explicit `Semantics` descriptions on all custom canvases.
   - Full keyboard shortcut system (`1`–`9` quick log beverages, `Space` quick water, `P` predictive analytics, `B` biomes, `A` AI advisor, `R` reminders, `G` achievements, `V` voice logger, `X` backup, `?` shortcuts guide).
   - Reduced-motion mode replaces wave oscillation and particle motion with calm, instant or gentle opacity transitions.
+
+---
+
+## 4. AquaWild v3.0 — Living Wildlife Sanctuary Blueprint (ADRs 010–014)
+
+### 4.1 4-Tab Adaptive Information Architecture & Family Topology
+```mermaid
+flowchart TB
+    Launch["/launch: Autonomous Multi-Creature Sanctuary Pool"] --> Home["/home: AquaWild v3.0 Adaptive Shell"]
+    Home --> Tab1["Tab 1: Sanctuary (Vessel Canvas + Above-Fold Quick Log + Visiting Wildlife)"]
+    Home --> Tab2["Tab 2: Collection (55+ Animals & Exotic Birds Almanac + Mon–Sun Weekly Book)"]
+    Home --> Tab3["Tab 3: Insights (Daily / Weekly / Monthly / Yearly Real History + AI Coach)"]
+    Home --> Tab4["Tab 4: Studio (Family Profiles, AR Habitat Preview, Reminders, Themes, Pro)"]
+    Tab4 -->|RBAC Verified + Non-Kid| Admin["/admin: Operations & Content Portal"]
+```
+
+### 4.2 v3.0 Subsystem Architecture Summary
+- **6-Gait Wildlife Engine (`ADR-010`)**: Single-ticker spatial locomotion driving `walking`, `flying`, `swimming`, `resting`, `observing`, and `reacting` across autonomous sanctuary waypoints and smooth Bezier tap interception.
+- **55+ Composable Species & Birds (`ADR-011`)**: Trait-driven anatomical archetypes rendering storybook illustrations matching attached reference quality across vessels, sanctuary roamers, and cached collection thumbnails.
+- **Intelligent Rotation Engine (`ADR-012`)**: Evaluates daily spotlight, weekly Mon–Sun migrations, seasonal events, hydration affinity, and rare/mythic sightings.
+- **Multi-Profile Family Sanctuary (`ADR-013`)**: Namespace-isolated household cohorts (`kid`, `teen`, `adult`, `senior`) with Guardian PIN lock and cooperative Family Pond goals.
+- **O(12) Historical Rollups & AR Bridge (`ADR-014`)**: Pre-aggregated monthly history rollups powering instant multi-year charts plus platform-agnostic `ArSanctuaryBridge` with 2.5D diorama fallback.
+

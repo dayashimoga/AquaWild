@@ -6,6 +6,10 @@ class AudioHapticsService {
 
   static final AudioHapticsService instance = AudioHapticsService._();
 
+  /// Sensory profile switches synchronized by PersonalizationNotifier.
+  static bool hapticsEnabled = true;
+  static bool soundEffectsEnabled = true;
+
   /// Static helper for light tap feedback
   static Future<void> playTap() => instance.onKeypadPress();
 
@@ -17,6 +21,7 @@ class AudioHapticsService {
 
   /// Gentle haptic pulse during pour slider adjustment
   Future<void> onSliderTick() async {
+    if (!hapticsEnabled) return;
     try {
       await HapticFeedback.selectionClick();
     } catch (_) {}
@@ -28,13 +33,18 @@ class AudioHapticsService {
   /// Tactile feedback when a drink entry is successfully logged and liquid splashes into vessel
   Future<void> onDrinkLogged() async {
     try {
-      await HapticFeedback.mediumImpact();
-      await SystemSound.play(SystemSoundType.click);
+      if (hapticsEnabled) {
+        await HapticFeedback.mediumImpact();
+      }
+      if (soundEffectsEnabled) {
+        await SystemSound.play(SystemSoundType.click);
+      }
     } catch (_) {}
   }
 
   /// Jubilant tactile burst when an evolution stage or milestone is achieved
   Future<void> onEvolutionAchieved() async {
+    if (!hapticsEnabled) return;
     try {
       await HapticFeedback.heavyImpact();
       await Future<void>.delayed(const Duration(milliseconds: 120));
@@ -44,6 +54,7 @@ class AudioHapticsService {
 
   /// Subtle click on keypad press
   Future<void> onKeypadPress() async {
+    if (!hapticsEnabled) return;
     try {
       await HapticFeedback.lightImpact();
     } catch (_) {}

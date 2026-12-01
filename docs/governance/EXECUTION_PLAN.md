@@ -1,14 +1,59 @@
-# AquaWild (HydroFauna) — 9-Stage Production Certification Master Execution Plan
+# AquaWild (HydroFauna) — v3.0 Living Wildlife Sanctuary Master Execution Plan
 
 > **Execution Governance Rule**:
-> - Each **Stage** contains multiple **Phases**; each **Phase** contains multiple **Subphases**.
+> - Hierarchy: **Stage → Phase → Subphase** (8 Stages, 16 Phases, 32 Subphases).
 > - Complete **ONLY ONE Subphase at a time** following the 12-Step Mandatory Execution Protocol.
-> - Maintain a live status tracker (`Not Started` / `In Progress` / `Blocked` / `Completed`).
-> - After each Subphase, **STOP** at the Approval Gate, present findings, evidence, gap reports, fixes, validation, testing, risks, and completion metrics, and proceed **only after explicit user confirmation**.
+> - Live Status Tokens: `Not Started` | `In Progress` | `Blocked` | `Complete`.
+> - After each Subphase: generate deliverables, run validation/tests, update this tracker, display overall completion % and telemetry summary, and **STOP** at the Approval Gate until explicit user approval.
 
 ---
 
-## 1. Master 9-Stage Live Status Tracker
+## 0. AquaWild v3.0 Hierarchical Roadmap & Live Progress Tracker (8 Stages / 16 Phases / 32 Subphases)
+
+> **Overall v3.0 Completion**: `100.0%` (**32 / 32 Subphases Complete**)
+> **Active Milestone**: Stage 8 → Phase 8.2 → Subphase 8.2.2 (**Complete — AquaWild v3.0.0 Certified**) | **Release Tag**: `v3.0.0+300`
+
+| Stage | Phase | Subphase | Deliverable / Verifiable Increment | Dependencies | Primary Risks | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Stage 1: Complete App Audit, Triage & v3.0 Blueprint** | **Phase 1.1: Baseline Audit & Immediate Screenshot Defect Triage** | **Subphase 1.1.1** | Complete 14-Dimension App & Screenshot Audit Report (`docs/audit/AQUAWILD_V3_AUDIT_AND_GAP_ANALYSIS.md`), Wildlife Benchmark & v3.0 32-Subphase Hierarchical Roadmap | None | Scope creep without clear triage | ✅ **Complete** |
+| Stage 1 | Phase 1.1 | **Subphase 1.1.2** | Hotfix P0 Screenshot Bugs: `InteractivePoolView` initial bounds clamping (fix top-left Ruby clip), `InteractivePourSheet` `32px` chip overflow & safe-area inset, `BiomeCompanionSelectorSheet` nav-bar overlap, and mobile AppBar subtitle contrast | 1.1.1 | Regression in desktop/foldable test suites | ✅ **Complete** |
+| Stage 1 | **Phase 1.2: v3.0 Clean Architecture & Schema Blueprint** | **Subphase 1.2.1** | ADRs 010–014 for 6-Gait Wildlife Rig, Data-Driven 55-Species Registry, Smart Rotation Scheduler, Multi-Profile Family Mode & AR Spatial Bridge | 1.1.2 | Over-coupling vector painters to domain models | ✅ **Complete** |
+| Stage 1 | Phase 1.2 | **Subphase 1.2.2** | Schema, Offline-First Monthly Rollup Storage & Cloud RLS Sync Contracts (History Rollups, Rotation Logs, Family Profiles, Challenges, AR Configs) | 1.2.1 | Slow multi-year JSON key lookups on web/mobile | ✅ **Complete** |
+| **Stage 2: Lifelike Continuous Autonomous Wildlife & Sanctuary Pool** | **Phase 2.1: Multi-Gait Autonomous Locomotion & Curiosity Engine** | **Subphase 2.1.1** | Unified 6-Gait Locomotion Controller (`walking`, `flying`, `swimming`, `resting`, `observing`, `reacting`) with Autonomous Patrol, Natural Rest Pauses & Viewport-Responsive Anchoring | 1.2.1 | High-frequency ticker battery drain | ✅ **Complete** |
+| Stage 2 | Phase 2.1 | **Subphase 2.1.2** | Smooth Tap/Click-to-Move Bezier Spline Interception, Hover Gaze Tracking, Petting/Wave Reactions & Zero-Allocation Spatial Obstacle Avoidance | 2.1.1 | Gesture conflict with overlays/cards | ✅ **Complete** |
+| Stage 2 | **Phase 2.2: Organic Environmental Habitat Diorama & Coexistence** | **Subphase 2.2.1** | Replace Flat Mesh Caustics with Layered Natural Sanctuary Diorama (Lily Pads, Stepping Stones, Shoreline Flora, Daylight/Biome Sky Reflections, Depth Shadows) | 2.1.2 | Canvas overdraw > 8.3ms on mid-tier GPUs | ✅ **Complete** |
+| Stage 2 | Phase 2.2 | **Subphase 2.2.2** | Multi-Creature Simultaneous Coexistence (Active Companion + Visiting Birds/Animals), Reduced-Motion Calm Choreography & 60/120 FPS Frame-Budget Certification | 2.2.1 | Vestibular discomfort without motion toggle | ✅ **Complete** |
+| **Stage 3: 50+ Premium Wildlife & Exotic Birds Catalog** | **Phase 3.1: Storybook Vector Quality Overhaul** | **Subphase 3.1.1** | Overhaul Ruby the Red Panda Home Vessel (Remove Neck Cut, Cheek Line Artifacts, Jagged Ear Spikes; Organic Proportions & Luminous Translucent Fluid Interior) | 1.1.2, 2.2.2 | Visual mismatch across evolution tiers | ✅ **Complete** |
+| Stage 3 | Phase 3.1 | **Subphase 3.1.2** | Redesign Core Roster in Storybook Reference Style (Bear in Cap, Rainbow Llama, Patterned Sea Turtle, Tiger in Cap, Mallard Duck in Beret, Capybara, Axolotl, Sea Otter, Arctic Fox, Penguin, Dolphin, Octopus, Snow Leopard) | 3.1.1 | Inconsistent stroke weights across species | ✅ **Complete** |
+| Stage 3 | **Phase 3.2: 50+ Animals & Exotic Birds Expansion & Soundscapes** | **Subphase 3.2.1** | Data-Driven Composable Species Engine & Tier 1–2 Expansion to 35 Species (Introducing Exotic Birds: Scarlet Macaw, Toucan, Flamingo, Snowy Owl, Kingfisher, Peacock, Hummingbird, Puffin, Crowned Crane, Kakapo + Land/Marine Wildlife) | 3.1.2 | Monolithic painter bloat & bundle size growth | ✅ **Complete** |
+| Stage 3 | Phase 3.2 | **Subphase 3.2.2** | Complete 55+ Wildlife & Bird Vector Rigs, Species Bio-Acoustic Soundscape Synthesis, Personality Accessories & All-Species Frame-Budget Regression Suite | 3.2.1 | Browser WebAudio / platform sound fallback failures | ✅ **Complete** |
+| **Stage 4: Intelligent Wildlife Rotation & Collection Album** | **Phase 4.1: Smart Daily, Weekly, Seasonal & Rare Rotation Engine** | **Subphase 4.1.1** | Deterministic + Personalized Rotation Scheduler (Daily Featured Bird/Animal, Weekly Habitat Migration, Seasonal Events, Hydration Streak Affinity & Rare/Mythic Spawns) | 1.2.2, 3.2.2 | Unpredictable rotation resets across timezones | ✅ **Complete** |
+| Stage 4 | Phase 4.1 | **Subphase 4.1.2** | Sanctuary Encounter Triggers (25%/50%/100% Hydration Milestones), Migration Forecast Strip & Rare Sighting Celebration Modal | 4.1.1 | Notification fatigue from frequent alerts | ✅ **Complete** |
+| Stage 4 | **Phase 4.2: "You're Collecting Animals" Weekly Book & Field Guide** | **Subphase 4.2.1** | Signature Editorial Weekly Album Strip (*"You're collecting animals."* Mon–Sun Illustrated Row + Dotted Future Silhouettes per Reference Benchmark) | 3.1.2, 4.1.1 | Text/card overflow on narrow 320px viewports | ✅ **Complete** |
+| Stage 4 | Phase 4.2 | **Subphase 4.2.2** | Interactive 55-Species Wildlife Almanac / Field Guide (Taxonomy, Native Map, Conservation Status, Ecological Diet Facts, Audio Calls & Discovery Stamps) | 4.2.1 | Heavy image/canvas list scroll jank | ✅ **Complete** |
+| **Stage 5: Core Hydration UX, Fast Logging & Liquid Physics v3** | **Phase 5.1: Navigation Architecture & Above-the-Fold Fast Logging** | **Subphase 5.1.1** | Clean 4-Tab Adaptive IA (`Sanctuary`, `Collection`, `Insights`, `Studio`), Decluttered WCAG-Compliant Header & Zero-Scroll Mobile Vessel + Quick-Log Dock | 1.1.2, 4.2.1 | Loss of desktop 3-pane productivity density | ✅ **Complete** |
+| Stage 5 | Phase 5.1 | **Subphase 5.1.2** | 1-Tap Beverage Shortcuts, Long-Press Vessel Continuous Pour, Redesigned Overflow-Free `InteractivePourSheet`, Favorites Pinning & Undo Toast | 5.1.1 | Accidental double-logs on touch screens | ✅ **Complete** |
+| Stage 5 | **Phase 5.2: Luminous Liquid-Fill Shaders & Story Onboarding** | **Subphase 5.2.1** | Luminous Translucent Stratified Fluid Renderer (Cached Shader Gradients, Floating Yuzu/Ice/Leaf Particles, Smooth Neck-Free Contour Fill & Custom Meniscus) | 3.1.1, 5.1.2 | Fragment shader differences on Web vs Android Impeller | ✅ **Complete** |
+| Stage 5 | Phase 5.2 | **Subphase 5.2.2** | Interactive Onboarding Calibration Flow (Weight/Activity/Climate Goal Setup, Companion Matchmaker) & Upgraded Circadian Smart Reminders Studio | 5.2.1 | Onboarding friction causing drop-off | ✅ **Complete** |
+| **Stage 6: Multi-Horizon Insights, Challenges & Smart Coaching** | **Phase 6.1: Authentic Daily, Weekly, Monthly & Yearly Analytics** | **Subphase 6.1.1** | Persistent Historical Repository & Monthly Index Rollups (Replacing `_buildSimulatedWeek` Stubs with Authentic Multi-Year Storage & CSV/JSON Checksums) | 1.2.2 | Legacy `SharedPreferences` key migration bugs | ✅ **Complete** |
+| Stage 6 | Phase 6.1 | **Subphase 6.1.2** | Interactive Analytics Suite: Daily Circadian Curve, Weekly Consistency Rings, Monthly Beverage & Caffeine Heatmaps, Yearly Milestones & Habit Streak Graph | 6.1.1 | Chart touch-tooltip accessibility gaps | ✅ **Complete** |
+| Stage 6 | **Phase 6.2: Challenges, Streaks 2.0 & Proactive AI Coach** | **Subphase 6.2.1** | Rotating Daily/Weekly Hydration Challenges, Streak Recovery Quests, Wildlife Synergy Buffs & Habitat Restoration Milestones | 4.1.2, 6.1.2 | Overly punishing streak loss mechanics | ✅ **Complete** |
+| Stage 6 | Phase 6.2 | **Subphase 6.2.2** | Proactive Context-Aware AI Hydration Coach (Morning Briefing, Workout Recovery Prompt, Beverage Swap Suggestions & Hardened Edge Fallback) | 6.1.2 | Stale recommendations or LLM latency | ✅ **Complete** |
+| **Stage 7: Family Mode, Personalization & Ethical Monetization** | **Phase 7.1: Multi-Profile Family Sanctuary & Kid-Safe Mode** | **Subphase 7.1.1** | Multi-Profile Domain & Age-Adaptive Hydration Science (Kid/Teen/Adult/Senior Formulas), Profile Switcher & Guardian PIN Lock | 1.2.2, 5.2.2 | COPPA/GDPR-K minor data privacy exposure | ✅ **Complete** |
+| Stage 7 | Phase 7.1 | **Subphase 7.1.2** | Shared Family Pond Cooperative Goals, Kid-Friendly Encouragement Mode & Safe Offline-First Child Telemetry Guardrails | 7.1.1 | Profile data cross-contamination in local cache | ✅ **Complete** |
+| Stage 7 | **Phase 7.2: Adaptive Themes, Accessories & Value-First Pro** | **Subphase 7.2.1** | Persisted Adaptive Theme Engine (Daylight/Dawn/Night Biome Harmonies), Unlockable Companion Caps/Scarves & Custom Sensory Profiles | 3.1.2, 5.1.1 | Contrast failures across dynamic color themes | ✅ **Complete** |
+| Stage 7 | Phase 7.2 | **Subphase 7.2.2** | Ethical Storefront v3 (`Collector's Pro`, `Family Sanctuary Plan`, Seasonal Bird Packs) & Cross-Platform Entitlement Verification Suite | 7.2.1 | Consumer UI accidentally exposing Admin God-Mode | ✅ **Complete** |
+| **Stage 8: Future-Ready AR Habitats & Global Certification v3.0** | **Phase 8.1: Future-Ready AR Sanctuary Architecture** | **Subphase 8.1.1** | Platform-Agnostic AR Bridge (`ArSanctuaryBridge` Plane/Light/Anchor Contracts) + Interactive Camera/Gyro 2.5D Diorama Simulation Fallback | 2.2.2, 3.2.2 | Native AR SDK compilation breaks Web/Desktop targets | ✅ **Complete** |
+| Stage 8 | Phase 8.1 | **Subphase 8.1.2** | In-App AR Habitat Preview Mode (Place Visiting Bird/Animal Beside Desk Glass with Tap-to-Interact & Safe Environmental Guardrails) | 8.1.1 | Web/Desktop missing camera permission fallbacks | ✅ **Complete** |
+| Stage 8 | **Phase 8.2: WCAG 2.2 AA+, Performance, Security & Release v3.0** | **Subphase 8.2.1** | End-to-End Accessibility Certification (200% Text Scale, Keyboard Navigation, Contrast), Security/RLS Audit for Family & Admin Gate, and 60/120 FPS Frame-Budget Profiling | 7.2.2, 8.1.2 | Accumulated analyzer/test debt on final build | ✅ **Complete** |
+| Stage 8 | Phase 8.2 | **Subphase 8.2.2** | 6-Platform Build Matrix Certification (`Android`, `iOS`, `Web`, `Windows`, `macOS`, `Linux`), Full CI Green Gate, Release Docs & `v3.0.0` Certification Tag | 8.2.1 | Platform-specific asset/shader compilation quirks | ✅ **Complete** |
+
+---
+
+## 1. Archive: v2.0.0 Production Certification Master Execution Plan (9 Stages — Completed)
+
+> The prior v2.0.0 foundation (Stages 1–9, 28 Subphases + Post-Launch Plugins `10.1.1–10.1.3`) reached 100% completion (`323 / 323` tests passing, `0` analyzer issues, GitHub Actions CI green on `d92b132`).
+
 
 | Stage | Phase | Subphase | Deliverable / Verifiable Increment | Severity Addressed | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |

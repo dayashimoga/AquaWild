@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:aquawild/src/core/services/audio_haptics_service.dart';
 import 'package:aquawild/src/domain/models/ai_recommendation.dart';
 import 'package:aquawild/src/domain/models/beverage_type.dart';
@@ -184,6 +185,10 @@ class _AiCoachSheetState extends ConsumerState<AiCoachSheet> {
               ),
             ] else if (advice != null) ...[
               _buildAdviceCard(advice),
+              if (advice.beverageSwap != null) ...[
+                const SizedBox(height: 12),
+                _buildSwapSuggestionCard(context, advice.beverageSwap!),
+              ],
               const SizedBox(height: 16),
 
               // Quick Action Button: Log Suggested Drink
@@ -206,7 +211,7 @@ class _AiCoachSheetState extends ConsumerState<AiCoachSheet> {
                 ),
                 onPressed: () {
                   AudioHapticsService.playTap();
-                  ref.read(aiCoachNotifierProvider.notifier).refreshAdvice();
+                  unawaited(ref.read(aiCoachNotifierProvider.notifier).refreshAdvice());
                 },
               ),
             ],
@@ -230,8 +235,10 @@ class _AiCoachSheetState extends ConsumerState<AiCoachSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Urgency & Tag Row
-          Row(
+          // Urgency, Scenario & Electrolyte Tags (Wrap for 320px + 200% scale safety)
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -249,7 +256,21 @@ class _AiCoachSheetState extends ConsumerState<AiCoachSheet> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF00E5FF).withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '${advice.scenario.iconEmoji} ${advice.scenario.label}',
+                  style: const TextStyle(
+                    color: Color(0xFF00E5FF),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
               if (advice.electrolyteFocus)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -362,6 +383,105 @@ class _AiCoachSheetState extends ConsumerState<AiCoachSheet> {
     ),
   );
 }
+
+  Widget _buildSwapSuggestionCard(
+    BuildContext context,
+    BeverageSwapSuggestion swap,
+  ) {
+    final fromBev = swap.fromBeverage;
+    final toBev = swap.toBeverage;
+    return Semantics(
+      container: true,
+      label:
+          'Smart Beverage Swap: replace ${fromBev.name} with ${toBev.name} for plus ${swap.netGainPercent}% hydration yield. ${swap.rationale}',
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xFF132D46),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: const Color(0xFF26A69A).withValues(alpha: 0.55),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  '🔄 Smart Swap: ${fromBev.iconEmoji} ${fromBev.name} → ${toBev.iconEmoji} ${toBev.name}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF26A69A).withValues(alpha: 0.25),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    '+${swap.netGainPercent}% Yield',
+                    style: const TextStyle(
+                      color: Color(0xFF26A69A),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              swap.rationale,
+              style: const TextStyle(color: Colors.white70, fontSize: 12),
+            ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF26A69A),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                ),
+                icon: Text(toBev.iconEmoji),
+                label: Text('Apply Swap (250ml ${toBev.name})'),
+                onPressed: () {
+                  AudioHapticsService.playPour();
+                  unawaited(
+                    ref.read(aiCoachNotifierProvider.notifier).acceptBeverageSwap(),
+                  );
+                  Navigator.of(context).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      backgroundColor: const Color(0xFF0F2647),
+                      content: Text(
+                        'Swapped to 250ml ${toBev.name} (+${swap.netGainPercent}% yield)!',
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _buildSettingsTray(BuildContext context) {
     return Container(

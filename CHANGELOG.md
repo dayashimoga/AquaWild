@@ -2,6 +2,394 @@
 
 All notable changes to the **AquaWild (HydroFauna)** Cross-Platform AI-Powered Hydration Ecosystem are documented in this file.
 
+## [3.0.0] - 2026-12-01 — Stage 8: Subphase 8.2.2 — Multi-Platform Release Readiness & v3.0.0 Production Certification (Roadmap 100% Complete)
+### Added
+- **Unified v3.0.0 Package & Manifest Alignment ([pubspec.yaml](file:///h:/water/pubspec.yaml#L7), [manifest.json](file:///h:/water/web/manifest.json), [AndroidManifest.xml](file:///h:/water/android/app/src/main/AndroidManifest.xml))**: Bumped package version to `3.0.0+300`, aligned Android launcher label (`AquaWild`) and Web PWA manifest (`AquaWild — Living Wildlife Sanctuary`, `#081C2E` Hydro-Glass surface), and verified Web release compilation (`flutter build web --release` + Wasm dry run).
+- **Hardened CI/CD & 6-Platform Release Artifacts ([ci.yml](file:///h:/water/.github/workflows/ci.yml), [release.yml](file:///h:/water/.github/workflows/release.yml))**: Upgraded CI static analysis to `flutter analyze --fatal-infos --fatal-warnings`, added raw `dart:io` and credential pattern checks, added Web release build verification in CI, and added `aquawild-web.tar.gz` artifact attachment to the 6-platform `publish_release` matrix.
+- **Release Readiness Test Suite & Documentation ([subphase_8_2_2_release_readiness_test.dart](file:///h:/water/test/core/subphase_8_2_2_release_readiness_test.dart), [README.md](file:///h:/water/README.md), [STORE_RELEASE_CHECKLIST.md](file:///h:/water/docs/release/STORE_RELEASE_CHECKLIST.md))**: Verified 6-platform AR/Health bridge routing, all 56 wildlife/bird vector silhouettes & PCM bio-acoustic calls, SHA-256 export integrity, Phone/Tablet/Desktop breakpoints, and updated living documentation for `v3.0.0`.
+
+## [3.0.0-alpha.31] - 2026-12-01 — Stage 8: Subphase 8.2.1 — WCAG 2.2 AA+ Certification, Security/RLS Admin Gate & 60/120 FPS Profiling
+### Added
+- **Admin Portal Kid-Safe PIN Gate ([admin_portal_screen.dart](file:///h:/water/lib/src/presentation/screens/admin/admin_portal_screen.dart))**: Enforced Guardian PIN verification lock on `AdminPortalScreen` whenever a supervised Child profile with an active PIN opens the portal, blocking `God Mode`, feature flag, and SQL/telemetry tabs until Guardian unlock.
+- **Desktop/Web Zero-Caffeine Shortcuts & Family Switcher Binding ([aqua_wild_shortcuts_wrapper.dart](file:///h:/water/lib/src/presentation/widgets/shortcuts/aqua_wild_shortcuts_wrapper.dart))**: Filtered `1–9` rapid-log keyboard shortcuts through Kid-Safe non-caffeinated presets when supervised profiles are active and bound `Key F` to open `FamilyProfileSwitcherSheet`.
+- **v3.0 End-to-End Certification Suite ([subphase_8_2_1_v3_certification_test.dart](file:///h:/water/test/presentation/subphase_8_2_1_v3_certification_test.dart))**: Certified WCAG 2.2 AA+/AAA luminance contrast across all 4 core themes, 4-tab `320px` + `200%` text scaling layout integrity (`0` overflows), Kid-PIN Admin gate + `Key F` shortcut, and `120 FPS` raster frame budgets (`WardrobeVesselWrapper` `< 6.5 ms/frame`, `AnimatedFlyingBirdLayer` `< 2.0 ms/frame`).
+### Fixed
+- **200% Text-Scale Layout Resilience ([quick_log_dock.dart](file:///h:/water/lib/src/presentation/widgets/beverages/quick_log_dock.dart), [adaptive_tab_bodies.dart](file:///h:/water/lib/src/presentation/widgets/shell/adaptive_tab_bodies.dart))**: Converted `QuickLogDock` header to narrow-safe `Wrap` and added compact vertical breakpoint layout in `_FeatureActionCard` so `320px` viewports at `200%` text scaling render with zero RenderFlex overflow.
+
+## [3.0.0-alpha.30] - 2026-12-01 — Stage 8: Subphase 8.1.2 — In-App AR Habitat Preview Mode & Desk Glass Stage (Phase 8.1 Complete)
+### Added & Improved
+- **Desk Placement & Camera-Free Permission Fallback ([ar_sanctuary_controller.dart](file:///h:/water/lib/src/presentation/controllers/ar_sanctuary_controller.dart))**:
+  * Added `ArCameraPermissionState`, `placeCreatureOnDesk`, `toggleVisitingBird`, `triggerPlacedCreatureInteraction`, and `requestCameraOrFallbackPermission` safeguarding Web, Desktop, and Kid profiles.
+- **Live Desk Glass, Visiting Bird & Collection Entry ([ar_diorama_stage_preview.dart](file:///h:/water/lib/src/presentation/widgets/ar/ar_diorama_stage_preview.dart), [adaptive_tab_bodies.dart](file:///h:/water/lib/src/presentation/widgets/shell/adaptive_tab_bodies.dart))**:
+  * Rendered a proportional `_DeskGlassPainter` flanked by interactive companion & visiting bird sprites, quick `150ml Desk Sip` action, and Collection tab card launch.
+- **Tests**: Added [subphase_8_1_2_ar_desk_preview_test.dart](file:///h:/water/test/presentation/subphase_8_1_2_ar_desk_preview_test.dart).
+
+## [3.0.0-alpha.29] - 2026-12-01 — Stage 8: Subphase 8.1.1 — Platform-Agnostic AR Bridge & 2.5D Diorama Simulation
+### Added & Improved
+- **Platform-Agnostic AR Bridge ([ar_sanctuary_models.dart](file:///h:/water/lib/src/domain/models/ar_sanctuary_models.dart), [ar_sanctuary_bridge_service.dart](file:///h:/water/lib/src/core/services/ar_sanctuary_bridge_service.dart), [ar_sanctuary_controller.dart](file:///h:/water/lib/src/presentation/controllers/ar_sanctuary_controller.dart))**:
+  * Implemented `PlatformArSanctuaryBridge` (`arCore`, `arkit`, `webXr`, `dioramaFallback`) and `ArSanctuaryNotifier` using pure `foundation.dart` (`0` `dart:io` imports) with ambient lighting estimation, surface scanning, and clamped 2.5D tilt state.
+- **Interactive 2.5D Diorama Preview Modal ([ar_diorama_stage_preview.dart](file:///h:/water/lib/src/presentation/widgets/ar/ar_diorama_stage_preview.dart), [adaptive_tab_bodies.dart](file:///h:/water/lib/src/presentation/widgets/shell/adaptive_tab_bodies.dart))**:
+  * Added `ArDioramaStagePreviewSheet` with reticle surface grid, pointer/gyro parallax, anchor scaling, and safety guardrail verification wired into `SanctuaryStudioTabView`.
+- **Tests**: Added [subphase_8_1_1_ar_bridge_diorama_test.dart](file:///h:/water/test/presentation/subphase_8_1_1_ar_bridge_diorama_test.dart).
+
+## [3.0.0-alpha.28] - 2026-12-01 — Stage 7: Subphase 7.2.2 — Ethical Storefront v3 & Cross-Platform Entitlements (Stage 7 Complete)
+### Added & Improved
+- **Store v3 Tiers & Seasonal Bird Packs ([monetization_models.dart](file:///h:/water/lib/src/domain/models/monetization_models.dart), [monetization_controller.dart](file:///h:/water/lib/src/presentation/controllers/monetization_controller.dart))**:
+  * Added `SubscriptionTier.collectorsPro`, `SubscriptionTier.familySanctuary`, `hasFamilyPlanEntitlement`, `hasCollectorsBirdAccess`, and Seasonal Bird Packs (`pack_seasonal_songbirds`, `pack_polar_seabirds`).
+- **Cross-Platform Receipt & Grace Verifier ([entitlement_verification_service.dart](file:///h:/water/lib/src/core/security/entitlement_verification_service.dart), [receipt_verification_service.dart](file:///h:/water/lib/src/core/security/receipt_verification_service.dart))**:
+  * Certified iOS/Android/Web Stripe/Windows/macOS/Linux store channels alongside `72h` offline grace evaluation.
+- **Ethical Storefront v3 Modal ([premium_storefront_modal.dart](file:///h:/water/lib/src/presentation/widgets/monetization/premium_storefront_modal.dart))**:
+  * Added the dark-pattern-free **Ethical Sanctuary Pledge** banner, `Collector's Pro` and `Family Sanctuary Plan` cards, and verified zero Admin God-Mode exposure.
+- **Tests**: Added [subphase_7_2_2_ethical_storefront_entitlements_test.dart](file:///h:/water/test/presentation/subphase_7_2_2_ethical_storefront_entitlements_test.dart).
+
+## [3.0.0-alpha.27] - 2026-12-01 — Stage 7: Subphase 7.2.1 — Adaptive Theme Harmonies, Companion Wardrobe & Sensory Profiles
+### Added & Improved
+- **Persisted Theme Engine & Circadian Harmonies ([theme_mode_notifier.dart](file:///h:/water/lib/src/core/theme/theme_mode_notifier.dart), [personalization_models.dart](file:///h:/water/lib/src/domain/models/personalization_models.dart), [personalization_controller.dart](file:///h:/water/lib/src/presentation/controllers/personalization_controller.dart))**:
+  * Persisted selected `AppThemeMode` (`aquawild_theme_mode_v1`) plus `BiomeHarmonyPreset` (`Adaptive Circadian`, `Daylight Mist`, `Golden Dawn`, `Starlight Night`).
+- **Companion Caps & Scarves Wardrobe ([animal_fluid_vessel_painter.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/animal_fluid_vessel_painter.dart), [animal_fluid_habitat_view.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/animal_fluid_habitat_view.dart))**:
+  * Added 8 XP-unlockable accessories (`striped_scarf` through `tiny_monocle`) rendered onto active companions via `SpeciesAccessoryPainter`.
+- **Custom Sensory Profiles & Studio Modal ([audio_haptics_service.dart](file:///h:/water/lib/src/core/services/audio_haptics_service.dart), [personalization_studio_sheet.dart](file:///h:/water/lib/src/presentation/widgets/personalization/personalization_studio_sheet.dart), [adaptive_tab_bodies.dart](file:///h:/water/lib/src/presentation/widgets/shell/adaptive_tab_bodies.dart))**:
+  * Added `Standard Balanced`, `Calm Sanctuary`, and `Focus Contrast` sensory presets syncing haptic/audio flags & reduced motion, verified on `320px` width at `200%` scale.
+- **Tests**: Added [subphase_7_2_1_personalization_wardrobe_test.dart](file:///h:/water/test/presentation/subphase_7_2_1_personalization_wardrobe_test.dart).
+
+## [3.0.0-alpha.26] - 2026-12-01 — Stage 7: Subphase 7.1.2 — Shared Family Pond, Kid Encouragement & COPPA Guardrails (Phase 7.1 Complete)
+### Added & Improved
+- **Shared Family Pond Cooperative Goals ([family_profile_models.dart](file:///h:/water/lib/src/domain/models/family_profile_models.dart), [local_hydration_repository.dart](file:///h:/water/lib/src/data/repositories/local_hydration_repository.dart), [family_profiles_controller.dart](file:///h:/water/lib/src/presentation/controllers/family_profiles_controller.dart))**:
+  * Aggregated profile-scoped daily progress across all household members (`pondBloomStageTitle`, `refreshPondProgress()`, `claimPondCoopReward()` +150 XP).
+- **COPPA / GDPR-K Child Telemetry Guardrails ([supabase_sync_service.dart](file:///h:/water/lib/src/core/services/supabase_sync_service.dart), [telemetry_controller.dart](file:///h:/water/lib/src/presentation/controllers/telemetry_controller.dart))**:
+  * Blocked child/local-only mutations from cloud sync queues and prevented kid telemetry persistence to shared out-of-app widget storage.
+- **Kid Encouragement & Pond UI ([shared_family_pond_card.dart](file:///h:/water/lib/src/presentation/widgets/family/shared_family_pond_card.dart), [adaptive_tab_bodies.dart](file:///h:/water/lib/src/presentation/widgets/shell/adaptive_tab_bodies.dart))**:
+  * Added `SharedFamilyPondCard` featuring Kid-Friendly Encouragement Mode banners, per-member progress indicators, and co-op claim triggers verified on `320px` width at `200%` scale.
+- **Tests**: Added [subphase_7_1_2_shared_pond_child_safety_test.dart](file:///h:/water/test/presentation/subphase_7_1_2_shared_pond_child_safety_test.dart).
+
+## [3.0.0-alpha.25] - 2026-12-01 — Stage 7: Subphase 7.1.1 — Multi-Profile Family Sanctuary & Guardian PIN Lock
+### Added & Improved
+- **Age-Adaptive Hydration Formulas ([family_profile_models.dart](file:///h:/water/lib/src/domain/models/family_profile_models.dart))**:
+  * Added pediatric Kid (`~50 ml/kg`), Teen (`~38 ml/kg`), Adult (`~35 ml/kg`), and Senior (`~32 ml/kg` with 1,700 ml renal-comfort floor) hydration calculations cleanly rounded to 50 ml steps.
+- **Guardian PIN Security & Profile Isolation ([guardian_pin_service.dart](file:///h:/water/lib/src/core/security/guardian_pin_service.dart), [local_hydration_repository.dart](file:///h:/water/lib/src/data/repositories/local_hydration_repository.dart), [family_profiles_controller.dart](file:///h:/water/lib/src/presentation/controllers/family_profiles_controller.dart))**:
+  * Implemented salted SHA-256 Guardian PIN locking with 5-attempt lockout, profile-namespaced storage (`aquawild_p_<id>_`), zero-caffeine Quick-Log filtering ([quick_log_dock.dart](file:///h:/water/lib/src/presentation/widgets/beverages/quick_log_dock.dart)), and local-only AI heuristics for Kid profiles ([ai_coach_controller.dart](file:///h:/water/lib/src/presentation/controllers/ai_coach_controller.dart)).
+- **Family Profile Switcher Modal ([family_profile_switcher_sheet.dart](file:///h:/water/lib/src/presentation/widgets/family/family_profile_switcher_sheet.dart), [adaptive_tab_bodies.dart](file:///h:/water/lib/src/presentation/widgets/shell/adaptive_tab_bodies.dart))**:
+  * Built responsive Switcher, Profile Creator, and PIN Manager wired into `SanctuaryStudioTabView` and verified on `320px` width at `200%` text scaling.
+- **Tests**: Added [subphase_7_1_1_family_profiles_pin_test.dart](file:///h:/water/test/presentation/subphase_7_1_1_family_profiles_pin_test.dart).
+
+## [3.0.0-alpha.24] - 2026-12-01 — Stage 6: Subphase 6.2.2 — Proactive Context-Aware AI Hydration Coach & Hardened Edge Fallback (Stage 6 Complete)
+### Added & Improved
+- **Proactive Scenario & Smart Swap Models ([ai_recommendation.dart](file:///h:/water/lib/src/domain/models/ai_recommendation.dart), [ai_coach_service.dart](file:///h:/water/lib/src/core/services/ai_coach_service.dart))**:
+  * Added `CoachScenarioKind` and `BeverageSwapSuggestion` for Morning Briefing (`05:00–10:00`), Workout Recovery, Heat Shield, and afternoon caffeine/juice beverage swaps with net hydration gain metrics.
+- **Hardened Edge & OpenAI Proxy Fallback ([index.ts](file:///h:/water/supabase/functions/ai-hydration-coach/index.ts), [ai_coach_service.dart](file:///h:/water/lib/src/core/services/ai_coach_service.dart))**:
+  * Added prompt/payload sanitization, `7.5s`–`8s` timeout aborts, intake/beverage validation & clamping (`50..1500 ml`), and deterministic HTTP `200` server-side heuristic fallback.
+- **Coach Actions & Adaptive UI ([ai_coach_controller.dart](file:///h:/water/lib/src/presentation/controllers/ai_coach_controller.dart), [ai_coach_sheet.dart](file:///h:/water/lib/src/presentation/widgets/ai/ai_coach_sheet.dart), [responsive_home_shell.dart](file:///h:/water/lib/src/presentation/screens/home/responsive_home_shell.dart))**:
+  * Added one-tap `acceptBeverageSwap()`, scenario badges, and overflow-safe Swap CTA cards verified on `320px` viewports at `200%` text scaling.
+- **Tests**: Added [subphase_6_2_2_ai_coach_proactive_test.dart](file:///h:/water/test/domain/subphase_6_2_2_ai_coach_proactive_test.dart).
+
+## [3.0.0-alpha.23] - 2026-12-01 — Stage 6: Subphase 6.2.1 — Rotating Quests, Streak Recovery, Synergy & Restoration
+### Added & Improved
+- **Sanctuary Quests & Synergy Engine ([sanctuary_quests.dart](file:///h:/water/lib/src/domain/models/sanctuary_quests.dart), [gamification_service.dart](file:///h:/water/lib/src/core/services/gamification_service.dart), [gamification_controller.dart](file:///h:/water/lib/src/presentation/controllers/gamification_controller.dart))**:
+  * Added deterministic Daily/Weekly rotating quests (`RotatingHydrationChallenge`), non-punishing Streak 2.0 recovery quests (`StreakRecoveryQuest`), active companion–migratory visitor synergy aura (`WildlifeSynergyBuff`), and cumulative liters-restored conservation milestones (`HabitatRestorationMilestone`).
+- **Collection Tab & Badges Sheet Integration ([quests_synergy_panel.dart](file:///h:/water/lib/src/presentation/widgets/gamification/quests_synergy_panel.dart), [achievements_gallery_sheet.dart](file:///h:/water/lib/src/presentation/widgets/gamification/achievements_gallery_sheet.dart), [adaptive_tab_bodies.dart](file:///h:/water/lib/src/presentation/widgets/shell/adaptive_tab_bodies.dart))**:
+  * Wired `QuestsSynergyPanel` into both `SanctuaryCollectionTabView` and `AchievementsGallerySheet`, and hardened `AchievementsGallerySheet` layout with `Wrap` + `SingleChildScrollView` for zero overflow on `320px` viewports at `200%` text scaling.
+- **Tests**: Added [subphase_6_2_1_quests_synergy_test.dart](file:///h:/water/test/presentation/subphase_6_2_1_quests_synergy_test.dart).
+
+## [3.0.0-alpha.22] - 2026-12-01 — Stage 6: Subphase 6.1.2 — Multi-Horizon Interactive Analytics Suite (Phase 6.1 Complete)
+### Added & Improved
+- **Multi-Horizon Interactive Charts ([multi_horizon_charts.dart](file:///h:/water/lib/src/presentation/widgets/analytics/multi_horizon_charts.dart))**:
+  * Built `MultiHorizonInsightsPanel` supporting **Daily** circadian spline curve + hourly tap inspection, **Weekly** circular consistency rings + rolling bars, **Monthly** intensity heatmap + beverage/caffeine mix, and **Yearly** 12-month streak & liters milestones with full WCAG semantics.
+- **Pinned Horizon Modal & Insights Tab Integration ([predictive_analytics_sheet.dart](file:///h:/water/lib/src/presentation/widgets/analytics/predictive_analytics_sheet.dart), [adaptive_tab_bodies.dart](file:///h:/water/lib/src/presentation/widgets/shell/adaptive_tab_bodies.dart))**:
+  * Upgraded `PredictiveAnalyticsSheet` with pinned horizon tabs and embedded live multi-horizon charts directly inside `SanctuaryInsightsTabView`.
+- **Tests**: Added [subphase_6_1_2_multi_horizon_analytics_test.dart](file:///h:/water/test/presentation/subphase_6_1_2_multi_horizon_analytics_test.dart).
+
+---
+
+## [3.0.0-alpha.21] - 2026-12-01 — Stage 6: Subphase 6.1.1 — Persistent Historical Rollups & Cryptographic SHA-256 Checksums
+### Added & Improved
+- **Multi-Year Historical Repository & Monthly Index Rollups ([hydration_repository.dart](file:///h:/water/lib/src/data/repositories/hydration_repository.dart), [local_hydration_repository.dart](file:///h:/water/lib/src/data/repositories/local_hydration_repository.dart), [main.dart](file:///h:/water/lib/main.dart))**:
+  * Added date-range queries, write-through `MonthlyRollupRecord` indexing (`aquawild_monthly_rollup_YYYY-MM`), automatic legacy day-key backfill, and `O(12)` `YearlyHydrationOverview` aggregation with production `SharedPreferences` injection.
+- **Authentic Analytics History ([predictive_analytics_service.dart](file:///h:/water/lib/src/core/services/predictive_analytics_service.dart), [analytics_controller.dart](file:///h:/water/lib/src/presentation/controllers/analytics_controller.dart), [hydration_controller.dart](file:///h:/water/lib/src/presentation/controllers/hydration_controller.dart))**:
+  * Eliminated `_buildSimulatedWeek` stub fabrication and wired `AnalyticsNotifier` to persisted 7-day, monthly, and yearly history with race-safe `HydrationNotifier` loading.
+- **SHA-256 Backup & CSV Checksums ([data_backup_service.dart](file:///h:/water/lib/src/core/services/data_backup_service.dart))**:
+  * Embedded cryptographic SHA-256 integrity digests across JSON and CSV exports with automated tamper detection in `validateAndParseBackup` and `verifyCsvChecksum`.
+- **Tests**: Added [subphase_6_1_1_history_rollup_checksum_test.dart](file:///h:/water/test/data/subphase_6_1_1_history_rollup_checksum_test.dart).
+
+---
+
+## [3.0.0-alpha.20] - 2026-12-01 — Stage 5: Subphase 5.2.2 — Interactive Goal Calibration & Circadian Reminders Studio (Stage 5 Complete)
+### Added & Improved
+- **Onboarding Calibration Science & State ([hydration_calibration.dart](file:///h:/water/lib/src/domain/models/hydration_calibration.dart), [onboarding_calibration_controller.dart](file:///h:/water/lib/src/presentation/controllers/onboarding_calibration_controller.dart), [smart_reminders_controller.dart](file:///h:/water/lib/src/presentation/controllers/smart_reminders_controller.dart))**:
+  * Added `35 ml/kg + activity + climate` hydration calculator, vibe-based starter companion matchmaker, and persistent wake/sleep reminder window settings.
+- **3-Step Calibration Wizard & Entry Points ([hydration_calibration_sheet.dart](file:///h:/water/lib/src/presentation/widgets/onboarding/hydration_calibration_sheet.dart), [launch_screen.dart](file:///h:/water/lib/src/presentation/screens/launch/launch_screen.dart), [app_router.dart](file:///h:/water/lib/src/core/router/app_router.dart), [adaptive_tab_bodies.dart](file:///h:/water/lib/src/presentation/widgets/shell/adaptive_tab_bodies.dart))**:
+  * Built `320px` & `200%` text-scale compliant guided wizard accessible via Launch CTA, `/onboarding` route, and Studio tab without blocking 1-tap launch entry.
+- **Circadian Smart Reminders Studio ([smart_reminders_sheet.dart](file:///h:/water/lib/src/presentation/widgets/reminders/smart_reminders_sheet.dart))**:
+  * Upgraded with master switch, Quiet Hours wind-down toggle, tone mode selector (`Gentle Chime`, `Bird Call`, `Silent Haptic`), Wake/Sleep steppers, per-slot toggles, and Undo-supported quick logging.
+- **Tests**: Added [subphase_5_2_2_calibration_reminders_test.dart](file:///h:/water/test/presentation/subphase_5_2_2_calibration_reminders_test.dart).
+
+---
+
+## [3.0.0-alpha.19] - 2026-12-01 — Stage 5: Subphase 5.2.1 — Luminous Translucent Stratified Fluid, Cached Shaders & Floating Inclusions
+### Added & Improved
+- **Cached GPU Fluid Shaders ([fluid_shader_cache.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/fluid_shader_cache.dart))**:
+  * Added bounded 64-entry LRU shader cache eliminating per-frame linear and radial gradient shader allocations across multi-layer animated vessels.
+- **Botanical, Ice, Yuzu & Micro-Foam Inclusions ([fluid_inclusion_particles.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/fluid_inclusion_particles.dart))**:
+  * Rendered beverage-authentic buoyant ice crystals, yuzu citrus wheels, herbal tea leaves, and velvet micro-foam orbs inside stratified layers with full `reducedMotion` support.
+- **Smooth Neck-Free Contour Fill & Custom Meniscus ([animal_fluid_vessel_painter.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/animal_fluid_vessel_painter.dart))**:
+  * Added radial subsurface glow, inner-contour glass refraction, feathered neckless crown transition, beverage-tinted meniscus shimmer, and composition-aware `shouldRepaint`.
+- **Tests**: Added [subphase_5_2_1_luminous_fluid_shader_test.dart](file:///h:/water/test/presentation/subphase_5_2_1_luminous_fluid_shader_test.dart).
+
+---
+
+## [3.0.0-alpha.18] - 2026-12-01 — Stage 5: Subphase 5.1.2 — Fast Logging, Long-Press Continuous Pour, Favorites Pinning & Undo Toast
+### Added & Improved
+- **Favorites Pinning & Undo Engine ([beverage_preferences_controller.dart](file:///h:/water/lib/src/presentation/controllers/beverage_preferences_controller.dart), [hydration_controller.dart](file:///h:/water/lib/src/presentation/controllers/hydration_controller.dart), [animal_habitat_controller.dart](file:///h:/water/lib/src/presentation/controllers/animal_habitat_controller.dart))**:
+  * Added `beveragePreferencesProvider` for persistent favorite pinning and active continuous-pour beverage selection, plus `undoLastDrink()` and safe XP reversal (`deductXp()`).
+- **1-Tap Undo Toast & Double-Log Guard ([hydration_log_feedback.dart](file:///h:/water/lib/src/presentation/widgets/beverages/hydration_log_feedback.dart), [quick_log_dock.dart](file:///h:/water/lib/src/presentation/widgets/beverages/quick_log_dock.dart), [aqua_wild_shortcuts_wrapper.dart](file:///h:/water/lib/src/presentation/widgets/shortcuts/aqua_wild_shortcuts_wrapper.dart))**:
+  * Added floating `UNDO` toast feedback across quick-log, keyboard shortcuts (`1–9` / `Space`), and pour modals, along with 300ms rapid-tap guard and long-press favorite pinning.
+- **Long-Press Vessel Continuous Pour & Redesigned Pour Studio ([animal_fluid_habitat_view.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/animal_fluid_habitat_view.dart), [interactive_pour_sheet.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/interactive_pour_sheet.dart))**:
+  * Added real-time hold-to-pour accumulation on the Sanctuary companion vessel and redesigned `InteractivePourSheet` with animated wave rendering, WCAG `-25/+25 ml` steppers, star pinning, and `320px` + `200%` text-scale safety.
+- **Tests**: Added [subphase_5_1_2_fast_logging_test.dart](file:///h:/water/test/presentation/subphase_5_1_2_fast_logging_test.dart).
+
+---
+
+## [3.0.0-alpha.17] - 2026-12-01 — Stage 5: Subphase 5.1.1 — Clean 4-Tab Adaptive IA & Decluttered Sanctuary
+### Added & Improved
+- **4-Tab Adaptive Shell ([shell_navigation_controller.dart](file:///h:/water/lib/src/presentation/controllers/shell_navigation_controller.dart), [adaptive_tab_bodies.dart](file:///h:/water/lib/src/presentation/widgets/shell/adaptive_tab_bodies.dart))**:
+  * Organized Mobile `NavigationBar` and Tablet `NavigationRail` around **Sanctuary**, **Collection**, **Insights**, and **Studio** destinations via `shellTabProvider`.
+- **Decluttered Header & Above-the-Fold Ritual ([responsive_home_shell.dart](file:///h:/water/lib/src/presentation/screens/home/responsive_home_shell.dart))**:
+  * Simplified Mobile AppBar actions into wide companion branding + `StreakBadgeChip` + `More` overflow menu, focusing Tab 0 squarely on `Net Hydration Today`, `AnimalFluidHabitatView`, and `QuickLogDock` while preserving the Desktop 3-column command deck.
+- **Tests**: Added [subphase_5_1_1_adaptive_ia_test.dart](file:///h:/water/test/presentation/subphase_5_1_1_adaptive_ia_test.dart).
+
+---
+
+## [3.0.0-alpha.16] - 2026-12-01 — Stage 4: Subphase 4.2.2 — 56-Species Wildlife Almanac & Field Guide (Stage 4 Complete — 50% Milestone)
+### Added
+- **Interactive Wildlife Almanac ([wildlife_almanac_sheet.dart](file:///h:/water/lib/src/presentation/widgets/wildlife/wildlife_almanac_sheet.dart))**:
+  * Virtualized, searchable Field Guide across all **56 wildlife & bird species** featuring taxonomy chips, conservation status pills, ecological field notes, supported gaits, Bio-Acoustic playback, and instant discovery stamping or companion adoption.
+- **Entry Points & Launchers ([weekly_collection_album_strip.dart](file:///h:/water/lib/src/presentation/widgets/wildlife/weekly_collection_album_strip.dart), [responsive_home_shell.dart](file:///h:/water/lib/src/presentation/screens/home/responsive_home_shell.dart))**:
+  * Added Field Guide launch icons on the Mon–Sun weekly strip, Mobile menu, and Desktop navigation rail.
+- **Tests**: Added [subphase_4_2_2_wildlife_almanac_test.dart](file:///h:/water/test/presentation/subphase_4_2_2_wildlife_almanac_test.dart).
+
+---
+
+## [3.0.0-alpha.16] - 2026-12-01 — Stage 4: Subphase 4.2.2 — 56-Species Wildlife Almanac & Field Guide (Stage 4 Complete — 50% Milestone)
+### Added
+- **Interactive Wildlife Almanac ([wildlife_almanac_sheet.dart](file:///h:/water/lib/src/presentation/widgets/wildlife/wildlife_almanac_sheet.dart))**:
+  * Virtualized, searchable Field Guide across all **56 wildlife & bird species** featuring taxonomy chips, conservation status pills, ecological field notes, supported gaits, Bio-Acoustic playback, and instant discovery stamping or companion adoption.
+- **Entry Points & Launchers ([weekly_collection_album_strip.dart](file:///h:/water/lib/src/presentation/widgets/wildlife/weekly_collection_album_strip.dart), [responsive_home_shell.dart](file:///h:/water/lib/src/presentation/screens/home/responsive_home_shell.dart))**:
+  * Added Field Guide launch icons on the Mon–Sun weekly strip, Mobile menu, and Desktop navigation rail.
+- **Tests**: Added [subphase_4_2_2_wildlife_almanac_test.dart](file:///h:/water/test/presentation/subphase_4_2_2_wildlife_almanac_test.dart).
+
+---
+
+## [3.0.0-alpha.15] - 2026-12-01 — Stage 4: Subphase 4.2.1 — Editorial "You're Collecting Animals." Mon–Sun Weekly Strip
+### Added & Improved
+- **Weekly Collector Album Strip ([weekly_collection_album_strip.dart](file:///h:/water/lib/src/presentation/widgets/wildlife/weekly_collection_album_strip.dart))**:
+  * Added signature *"You're collecting animals."* Mon–Sun strip featuring unobstructed illustrated portraits (`CompanionAvatarRenderer`) on collected weekdays, custom dashed silhouette placeholders (`_DashedSlotBorderPainter`) for future days, and tap-to-inspect celebration modals.
+- **Responsive Wiring & Streak Accessibility Fix ([achievements_gallery_sheet.dart](file:///h:/water/lib/src/presentation/widgets/gamification/achievements_gallery_sheet.dart), [responsive_home_shell.dart](file:///h:/water/lib/src/presentation/screens/home/responsive_home_shell.dart))**:
+  * Wired `WeeklyCollectionAlbumStrip` into Mobile/Tablet/Desktop telemetry decks and `AchievementsGallerySheet`, and converted `_buildStreakCard` to responsive `Wrap` eliminating a 38px horizontal overflow at `320px` / `200%` text scaling.
+- **Tests**: Added [subphase_4_2_1_weekly_album_strip_test.dart](file:///h:/water/test/presentation/subphase_4_2_1_weekly_album_strip_test.dart).
+
+---
+
+## [3.0.0-alpha.15] - 2026-12-01 — Stage 4: Subphase 4.2.1 — Editorial "You're Collecting Animals." Mon–Sun Weekly Strip
+### Added & Improved
+- **Weekly Collector Album Strip ([weekly_collection_album_strip.dart](file:///h:/water/lib/src/presentation/widgets/wildlife/weekly_collection_album_strip.dart))**:
+  * Added signature *"You're collecting animals."* Mon–Sun strip featuring unobstructed illustrated portraits (`CompanionAvatarRenderer`) on collected weekdays, custom dashed silhouette placeholders (`_DashedSlotBorderPainter`) for future days, and tap-to-inspect celebration modals.
+- **Responsive Wiring & Streak Accessibility Fix ([achievements_gallery_sheet.dart](file:///h:/water/lib/src/presentation/widgets/gamification/achievements_gallery_sheet.dart), [responsive_home_shell.dart](file:///h:/water/lib/src/presentation/screens/home/responsive_home_shell.dart))**:
+  * Wired `WeeklyCollectionAlbumStrip` into Mobile/Tablet/Desktop telemetry decks and `AchievementsGallerySheet`, and converted `_buildStreakCard` to responsive `Wrap` eliminating a 38px horizontal overflow at `320px` / `200%` text scaling.
+- **Tests**: Added [subphase_4_2_1_weekly_album_strip_test.dart](file:///h:/water/test/presentation/subphase_4_2_1_weekly_album_strip_test.dart).
+
+---
+
+## [3.0.0-alpha.14] - 2026-12-01 — Stage 4: Subphase 4.1.2 — Sanctuary Encounter Triggers, Migration Forecast & Celebration Modal (Phase 4.1 Complete)
+### Added
+- **Coalesced Hydration Milestone Engine ([wildlife_rotation_models.dart](file:///h:/water/lib/src/domain/models/wildlife_rotation_models.dart), [wildlife_rotation_controller.dart](file:///h:/water/lib/src/presentation/controllers/wildlife_rotation_controller.dart))**:
+  * Added `SanctuaryEncounterEvent` and persistent per-day milestone evaluation at `25%`, `50%`, and `100%` daily hydration targets with jump-coalescing to eliminate duplicate alert fatigue.
+- **Migration Forecast Strip & Celebration Modal ([migration_forecast_strip.dart](file:///h:/water/lib/src/presentation/widgets/wildlife/migration_forecast_strip.dart), [rare_sighting_celebration_modal.dart](file:///h:/water/lib/src/presentation/widgets/wildlife/rare_sighting_celebration_modal.dart))**:
+  * Added 200%-text-scale and 320px-safe `MigrationForecastStrip` across Mobile, Tablet, and Desktop layouts in [responsive_home_shell.dart](file:///h:/water/lib/src/presentation/screens/home/responsive_home_shell.dart), paired with interactive `RareSightingCelebrationModal` featuring field notes, Bio-Acoustic playback, and one-tap companion adoption.
+- **Tests**: Added [subphase_4_1_2_encounter_triggers_test.dart](file:///h:/water/test/presentation/subphase_4_1_2_encounter_triggers_test.dart).
+
+---
+
+## [3.0.0-alpha.14] - 2026-12-01 — Stage 4: Subphase 4.1.2 — Sanctuary Encounter Triggers, Migration Forecast & Celebration Modal (Phase 4.1 Complete)
+### Added
+- **Coalesced Hydration Milestone Engine ([wildlife_rotation_models.dart](file:///h:/water/lib/src/domain/models/wildlife_rotation_models.dart), [wildlife_rotation_controller.dart](file:///h:/water/lib/src/presentation/controllers/wildlife_rotation_controller.dart))**:
+  * Added `SanctuaryEncounterEvent` and persistent per-day milestone evaluation at `25%`, `50%`, and `100%` daily hydration targets with jump-coalescing to eliminate duplicate alert fatigue.
+- **Migration Forecast Strip & Celebration Modal ([migration_forecast_strip.dart](file:///h:/water/lib/src/presentation/widgets/wildlife/migration_forecast_strip.dart), [rare_sighting_celebration_modal.dart](file:///h:/water/lib/src/presentation/widgets/wildlife/rare_sighting_celebration_modal.dart))**:
+  * Added 200%-text-scale and 320px-safe `MigrationForecastStrip` across Mobile, Tablet, and Desktop layouts in [responsive_home_shell.dart](file:///h:/water/lib/src/presentation/screens/home/responsive_home_shell.dart), paired with interactive `RareSightingCelebrationModal` featuring field notes, Bio-Acoustic playback, and one-tap companion adoption.
+- **Tests**: Added [subphase_4_1_2_encounter_triggers_test.dart](file:///h:/water/test/presentation/subphase_4_1_2_encounter_triggers_test.dart).
+
+---
+
+## [3.0.0-alpha.13] - 2026-12-01 — Stage 4: Subphase 4.1.1 — Deterministic + Personalized Wildlife Rotation Scheduler
+### Added
+- **Rotation Domain Models ([wildlife_rotation_models.dart](file:///h:/water/lib/src/domain/models/wildlife_rotation_models.dart))**:
+  * Added `WildlifeRotationSnapshot` tracking UTC-normalized daily featured wildlife, visiting exotic birds, ISO weekly migrating biomes, seasonal windows, streak-boosted Rare/Mythic windows, and 7-day forward previews.
+- **Deterministic Rotation Engine ([wildlife_rotation_scheduler.dart](file:///h:/water/lib/src/core/services/wildlife_rotation_scheduler.dart))**:
+  * Implemented timezone/DST-invariant calendar-date hashing, seasonal weighting, habitat affinity, novelty prioritization, streak resonance tiers (`3d+ Rare`, `7d+ Mythic`), and non-repeating 7-day forecasts across all 56 catalog species.
+- **Persistent Controller & Sanctuary Pool Wiring ([wildlife_rotation_controller.dart](file:///h:/water/lib/src/presentation/controllers/wildlife_rotation_controller.dart), [interactive_pool_view.dart](file:///h:/water/lib/src/presentation/widgets/pool/interactive_pool_view.dart), [launch_screen.dart](file:///h:/water/lib/src/presentation/screens/launch/launch_screen.dart))**:
+  * Added `wildlifeRotationProvider` with `SharedPreferences` discovery + Monday–Sunday collector album persistence and wired daily rotated bird colors/semantics into `InteractivePoolView` on `LaunchScreen`.
+- **Tests**: Added [subphase_4_1_1_rotation_scheduler_test.dart](file:///h:/water/test/core/subphase_4_1_1_rotation_scheduler_test.dart).
+
+---
+
+## [3.0.0-alpha.13] - 2026-12-01 — Stage 4: Subphase 4.1.1 — Deterministic + Personalized Wildlife Rotation Scheduler
+### Added
+- **Rotation Domain Models ([wildlife_rotation_models.dart](file:///h:/water/lib/src/domain/models/wildlife_rotation_models.dart))**:
+  * Added `WildlifeRotationSnapshot` tracking UTC-normalized daily featured wildlife, visiting exotic birds, ISO weekly migrating biomes, seasonal windows, streak-boosted Rare/Mythic windows, and 7-day forward previews.
+- **Deterministic Rotation Engine ([wildlife_rotation_scheduler.dart](file:///h:/water/lib/src/core/services/wildlife_rotation_scheduler.dart))**:
+  * Implemented timezone/DST-invariant calendar-date hashing, seasonal weighting, habitat affinity, novelty prioritization, streak resonance tiers (`3d+ Rare`, `7d+ Mythic`), and non-repeating 7-day forecasts across all 56 catalog species.
+- **Persistent Controller & Sanctuary Pool Wiring ([wildlife_rotation_controller.dart](file:///h:/water/lib/src/presentation/controllers/wildlife_rotation_controller.dart), [interactive_pool_view.dart](file:///h:/water/lib/src/presentation/widgets/pool/interactive_pool_view.dart), [launch_screen.dart](file:///h:/water/lib/src/presentation/screens/launch/launch_screen.dart))**:
+  * Added `wildlifeRotationProvider` with `SharedPreferences` discovery + Monday–Sunday collector album persistence and wired daily rotated bird colors/semantics into `InteractivePoolView` on `LaunchScreen`.
+- **Tests**: Added [subphase_4_1_1_rotation_scheduler_test.dart](file:///h:/water/test/core/subphase_4_1_1_rotation_scheduler_test.dart).
+
+---
+
+## [3.0.0-alpha.12] - 2026-12-01 — Stage 3: Subphase 3.2.2 — 56-Species Ecosystem, Bio-Acoustic Calls & Personality Accessories (Stage 3 Certified)
+### Added
+- **Tier 3 Global Species Expansion ([wildlife_catalog_tier3_v3.dart](file:///h:/water/lib/src/domain/models/wildlife_catalog_tier3_v3.dart))**:
+  * Expanded [wildlife_catalog_v3.dart](file:///h:/water/lib/src/domain/models/wildlife_catalog_v3.dart) to **56 distinct wildlife & exotic bird species** (`23` total birds across continents + `33` mammals/marine/amphibian/reptile species).
+- **Bio-Acoustic Soundscape Synthesizer ([bio_acoustic_synthesizer.dart](file:///h:/water/lib/src/core/services/bio_acoustic_synthesizer.dart))**:
+  * Pure-Dart cross-platform ADSR harmonic PCM synthesis (`synthesizeWaveformPcm`), mute & debounce guardrails, and interactive **Play Sanctuary Call** (`volume_up`) button in [biome_companion_selector_sheet.dart](file:///h:/water/lib/src/presentation/widgets/biomes/biome_companion_selector_sheet.dart).
+- **Personality Accessories ([species_accessory_painter.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/species_accessory_painter.dart))**:
+  * Zero-allocation headwear, crests, scarves, lei garlands, handlebar mustaches, and monocles integrated into [composable_species_painter.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/composable_species_painter.dart).
+- **Stage 3 Regression Suite**: Authored [subphase_3_2_2_all_species_certification_test.dart](file:///h:/water/test/presentation/subphase_3_2_2_all_species_certification_test.dart) certifying all 56 species under steady-state frame budgets.
+
+---
+
+## [3.0.0-alpha.12] - 2026-12-01 — Stage 3: Subphase 3.2.2 — 56-Species Ecosystem, Bio-Acoustic Calls & Personality Accessories (Stage 3 Certified)
+### Added
+- **Tier 3 Global Species Expansion ([wildlife_catalog_tier3_v3.dart](file:///h:/water/lib/src/domain/models/wildlife_catalog_tier3_v3.dart))**:
+  * Expanded [wildlife_catalog_v3.dart](file:///h:/water/lib/src/domain/models/wildlife_catalog_v3.dart) to **56 distinct wildlife & exotic bird species** (`23` total birds across continents + `33` mammals/marine/amphibian/reptile species).
+- **Bio-Acoustic Soundscape Synthesizer ([bio_acoustic_synthesizer.dart](file:///h:/water/lib/src/core/services/bio_acoustic_synthesizer.dart))**:
+  * Pure-Dart cross-platform ADSR harmonic PCM synthesis (`synthesizeWaveformPcm`), mute & debounce guardrails, and interactive **Play Sanctuary Call** (`volume_up`) button in [biome_companion_selector_sheet.dart](file:///h:/water/lib/src/presentation/widgets/biomes/biome_companion_selector_sheet.dart).
+- **Personality Accessories ([species_accessory_painter.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/species_accessory_painter.dart))**:
+  * Zero-allocation headwear, crests, scarves, lei garlands, handlebar mustaches, and monocles integrated into [composable_species_painter.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/composable_species_painter.dart).
+- **Stage 3 Regression Suite**: Authored [subphase_3_2_2_all_species_certification_test.dart](file:///h:/water/test/presentation/subphase_3_2_2_all_species_certification_test.dart) certifying all 56 species under steady-state frame budgets.
+
+---
+
+## [3.0.0-alpha.11] - 2026-12-01 — Stage 3: Subphase 3.2.1 — Data-Driven Composable Species Engine & 36-Species Tier 1–2 Catalog
+### Added
+- **Expanded v3.0 Wildlife & Bird Catalog ([wildlife_catalog_v3.dart](file:///h:/water/lib/src/domain/models/wildlife_catalog_v3.dart))**:
+  * Expanded sanctuary ecosystem to **36 species** (`10` core + `4` storybook reference + **13 total birds** including Scarlet Macaw, Keel-Billed Toucan, Greater Flamingo, Snowy Owl, Azure Kingfisher, Indian Peacock, Ruby-Throated Hummingbird, Atlantic Puffin, Grey Crowned Crane, Kakapo, and Resplendent Quetzal + **11 wildlife** including Koala, Giant Panda, Fennec Fox, Platypus, Harp Seal, Green Iguana, Red Kangaroo, Manatee, Golden Lion Tamarin, Reticulated Giraffe, Arctic Narwhal).
+- **Composable Archetype Painter Engine ([composable_species_painter.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/composable_species_painter.dart))**:
+  * Zero-allocation 6-archetype silhouette, layered plumage/fur underlay, beak/crest/pattern overlays, and blinking eye animations wired cleanly into [animal_silhouette_paths.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/animal_silhouette_paths.dart) & [animal_fluid_vessel_painter.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/animal_fluid_vessel_painter.dart).
+- **Taxonomic Companion Filtering ([biome_companion_selector_sheet.dart](file:///h:/water/lib/src/presentation/widgets/biomes/biome_companion_selector_sheet.dart))**:
+  * Added live filter pills (`All (36)`, `Exotic Birds (13)`, `Mammals (17)`, `Aquatic (6)`) and species badges integrated with [animal_habitat_controller.dart](file:///h:/water/lib/src/presentation/controllers/animal_habitat_controller.dart) and [monetization_controller.dart](file:///h:/water/lib/src/presentation/controllers/monetization_controller.dart).
+- **Tests**: Added [subphase_3_2_1_composable_catalog_test.dart](file:///h:/water/test/presentation/subphase_3_2_1_composable_catalog_test.dart).
+
+---
+
+## [3.0.0-alpha.10] - 2026-12-01 — Stage 3: Subphase 3.1.2 — Storybook Reference Roster & Portrait Upgrade
+### Added & Improved
+- **Storybook Reference Painters ([storybook_reference_painters.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/storybook_reference_painters.dart))**:
+  * Authored reference silhouettes & anatomical details for **Explorer Bear in Cap** (`grizzly_bear`), **Patterned Sea Turtle** (`hawksbill_sea_turtle`), **Bengal Tiger in Cap** (`bengal_tiger`), **Mallard Duck in Red Beret** (`mallard_duck`), and **Rainbow Andean Llama** (`andean_llama`) + clean generic facial fallback (`drawGenericStorybookFacialDetails`).
+- **Crisp Portrait Thumbnails ([companion_avatar_renderer.dart](file:///h:/water/lib/src/presentation/widgets/biomes/companion_avatar_renderer.dart))**:
+  * Upgraded portrait mode (`fillFraction: 0.0`, `0.80` framing) inside `RepaintBoundary` eliminating miniature liquid-stripe blockiness.
+- **Regression Tests**: Authored [subphase_3_1_2_storybook_roster_test.dart](file:///h:/water/test/presentation/subphase_3_1_2_storybook_roster_test.dart).
+
+---
+
+## [3.0.0-alpha.9] - 2026-12-01 — Stage 3: Subphase 3.1.1 — Ruby Red Panda Storybook Home Vessel Overhaul
+### Fixed & Improved
+- **Organic Red Panda Contour ([animal_silhouette_paths.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/animal_silhouette_paths.dart))**:
+  * Refactored `_buildRedPandaPath` into a tapered seated haunch contour eliminating boxy vertical cylinder walls.
+- **Storybook Facial Details & Luminous Translucent Fluid ([animal_fluid_vessel_painter.dart](file:///h:/water/lib/src/presentation/widgets/animal_fluid/animal_fluid_vessel_painter.dart))**:
+  * Replaced jagged sawtooth ear triangles and hard vertical tear-line strokes with soft curved cream ear tufts and organic russet teardrop cheek patches.
+  * Added cream chin-collar fur ruff and tucked forepaws eliminating harsh neck cutoff lines; upgraded fluid strata to pre-allocated luminous translucent glass gradients (`0.78 -> 0.68` alpha) + inner glass specular arc.
+### Added
+- Authored [subphase_3_1_1_ruby_vessel_overhaul_test.dart](file:///h:/water/test/presentation/subphase_3_1_1_ruby_vessel_overhaul_test.dart).
+
+---
+
+## [3.0.0-alpha.8] - 2026-12-01 — Stage 2 Complete: Subphase 2.2.2 — Multi-Creature Coexistence & 120Hz Certification
+### Added
+- **Airborne Exotic Bird Visitor (`SanctuaryAvianVisitorPainter`)**:
+  * Created [sanctuary_avian_visitor_painter.dart](file:///h:/water/lib/src/presentation/widgets/pool/sanctuary_avian_visitor_painter.dart) with flapping wingstrokes, altitude shadow parallax, folded perch resting, and tap chirp halo.
+- **Live Multi-Creature Sanctuary Pool ([interactive_pool_view.dart](file:///h:/water/lib/src/presentation/widgets/pool/interactive_pool_view.dart))**:
+  * Integrated visiting **Azure Kingfisher** coexisting with Ruby on a shared single ticker with independent tap reactions, ripple curiosity, and `Semantics` accessibility.
+- **Certification Tests**: Authored [subphase_2_2_2_coexistence_certification_test.dart](file:///h:/water/test/presentation/subphase_2_2_2_coexistence_certification_test.dart) certifying full multi-creature frame budget (`< 5.0ms/frame`) and reduced-motion safety.
+
+---
+
+## [3.0.0-alpha.7] - 2026-12-01 — Stage 2: Subphase 2.2.1 — Organic Environmental Sanctuary Diorama
+### Changed
+- **Organic Sanctuary Pond Overhaul ([pool_water_simulation_painter.dart](file:///h:/water/lib/src/presentation/widgets/pool/pool_water_simulation_painter.dart))**:
+  * Replaced the rigid square tile grid and circular caustic node dots with bathymetric depth shallows, sunlit canopy sky reflection drift, smooth continuous caustic ribbons, mossy stepping stones, swaying lotus lily pads, and shoreline reeds.
+  * Added size/color-keyed shader caching and pre-allocated diorama `Paint` instances preserving `< 2.0ms/frame` debug raster performance.
+### Added
+- Authored [subphase_2_2_1_sanctuary_diorama_test.dart](file:///h:/water/test/presentation/subphase_2_2_1_sanctuary_diorama_test.dart) verifying frame budget, biome color reactivity, and reduced-motion calm rendering.
+
+---
+
+## [3.0.0-alpha.6] - 2026-12-01 — Stage 2: Subphase 2.1.2 — Smooth Bezier Spline Interception & Spatial Steering
+### Added
+- **$C^1$-Continuous Cubic Bezier Interception & Obstacle Avoidance**:
+  * Upgraded `WildlifeLocomotionController` ([wildlife_locomotion_controller.dart](file:///h:/water/lib/src/presentation/widgets/pool/wildlife_locomotion_controller.dart)) with zero-allocation cubic Bezier control points, incoming velocity inheritance for mid-transit tap redirections, organic S-arc patrol paths, spatial obstacle exclusion, and nearby ripple curiosity wake reactions.
+- **Sanctuary Exclusion Steering ([interactive_pool_view.dart](file:///h:/water/lib/src/presentation/widgets/pool/interactive_pool_view.dart))**:
+  * Wired overlay exclusion rects and splash ripple curiosity response into `InteractivePoolView`.
+- **Unit & Widget Tests**: Added [subphase_2_1_2_spline_steering_test.dart](file:///h:/water/test/presentation/subphase_2_1_2_spline_steering_test.dart).
+
+---
+
+## [3.0.0-alpha.5] - 2026-12-01 — Stage 2: Subphase 2.1.1 — 6-Gait Autonomous Wildlife Locomotion Engine
+### Added
+- **Unified 6-Gait Locomotion Controller (`WildlifeLocomotionController`)**:
+  * Authored [wildlife_locomotion_controller.dart](file:///h:/water/lib/src/presentation/widgets/pool/wildlife_locomotion_controller.dart) implementing continuous autonomous exploration and tap interception across `walking`, `flying`, `swimming`, `resting`, `observing`, and `reacting`.
+- **Live Autonomous Pool & Gait Articulation**:
+  * Upgraded [interactive_pool_view.dart](file:///h:/water/lib/src/presentation/widgets/pool/interactive_pool_view.dart) and [floating_red_panda_painter.dart](file:///h:/water/lib/src/presentation/widgets/pool/floating_red_panda_painter.dart) with autonomous patrol, curious idle eye sweeps, live forelimb paddling/walking strokes, and petting reactions.
+- **Unit & Widget Tests**: Added [subphase_2_1_1_wildlife_locomotion_test.dart](file:///h:/water/test/presentation/subphase_2_1_1_wildlife_locomotion_test.dart).
+
+---
+
+## [3.0.0-alpha.4] - 2026-12-01 — Stage 1: Subphase 1.2.2 — v3.0 Database Schema & Domain Contracts
+### Added
+- **Supabase PostgreSQL Migration ([20261201000000_create_v3_wildlife_family_ar_schema.sql](file:///h:/water/supabase/migrations/20261201000000_create_v3_wildlife_family_ar_schema.sql))**:
+  * Created `family_profiles`, `hydration_monthly_rollups`, `wildlife_collection_stamps`, `wildlife_challenges_progress`, and `ar_sanctuary_configs` protected by strict RLS policies.
+- **Immutable Pure-Dart v3.0 Domain Contracts**:
+  * [wildlife_species_v3.dart](file:///h:/water/lib/src/domain/models/wildlife_species_v3.dart): `WildlifeTraitSpec`, `WildlifeGait`, `CreatureVectorArchetype`, `WeeklyCollectionStamp`, `WeeklyCollectionAlbum`.
+  * [history_rollup_models.dart](file:///h:/water/lib/src/domain/models/history_rollup_models.dart): `MonthlyRollupRecord`, `YearlyHydrationOverview`, `AnalyticsTimeHorizon`.
+  * [family_profile_models.dart](file:///h:/water/lib/src/domain/models/family_profile_models.dart): `FamilyAgeGroup`, `FamilyMemberProfile`, `SharedFamilyPondState`.
+  * [ar_sanctuary_models.dart](file:///h:/water/lib/src/domain/models/ar_sanctuary_models.dart): `ArSanctuaryBridge`, `ArSurfacePlane`, `ArLightEstimate`, `ArAnchorTransform`.
+- **Unit Tests**: Added [subphase_1_2_2_domain_contracts_test.dart](file:///h:/water/test/core/subphase_1_2_2_domain_contracts_test.dart).
+
+---
+
+## [3.0.0-alpha.3] - 2026-12-01 — Stage 1: Subphase 1.2.1 — Clean Architecture Blueprint & ADRs 010–014
+### Added
+- **Architecture Decision Records ([ADR-010-to-014.md](file:///h:/water/docs/adr/ADR-010-to-014.md))**:
+  * Formalized **ADR-010** (Unified 6-Gait Wildlife Locomotion Engine), **ADR-011** (Composable 55+ Species & Exotic Birds Catalog), **ADR-012** (Intelligent Daily/Weekly/Seasonal Rotation & Collector Album), **ADR-013** (Family Mode & Guardian Privacy), and **ADR-014** (Platform-Agnostic AR Sanctuary Bridge & 2.5D Fallback).
+- **Updated Target Architecture Blueprint ([ARCHITECTURE.md](file:///h:/water/docs/architecture/ARCHITECTURE.md))**:
+  * Documented v3.0 4-Tab Adaptive Information Architecture (`Sanctuary`, `Collection`, `Insights`, `Studio`) and O(12) multi-year rollup design.
+
+---
+
+## [3.0.0-alpha.2] - 2026-12-01 — Stage 1: Subphase 1.1.2 — P0 Screenshot Defect Hotfixes
+### Fixed
+- **Launch Pool Off-Screen Mascot Clipping (`InteractivePoolView`, `MascotKinematicController`)**:
+  * Added `ensureWithinBounds()` and `LayoutBuilder` resize tracking so Ruby re-centers inside safe system-padded bounds rather than remaining pinned at `(-120, -120)` behind mobile status bars when layout settles from zero/compact dimensions.
+- **InteractivePourSheet `32px` Preset Overflow & Nav-Bar Collision**:
+  * Converted volume preset `Row` into responsive `Wrap`, added `SafeArea(top: false)`, constrained sheet height to `<= 88%` viewport, and prevented header/CTA truncation on `320px+` screens.
+- **BiomeCompanionSelectorSheet Nav-Bar Bleed & Header Truncation**:
+  * Added `SafeArea(top: false)` + bottom list inset and promoted `ACTIVE COMPANION` above full companion titles.
+- **Mobile Home Header WCAG Contrast & FAB Clearance (`ResponsiveHomeShell`)**:
+  * Lightened dark-mode biome/stage subtitle color (`Color.lerp(..., Colors.white, 0.60)`), replaced shrinking `FittedBox` with clean ellipsis overflow, and increased scroll bottom clearance (`88px`) for the Voice Mic FAB.
+### Added
+- Authored [subphase_1_1_2_p0_hotfix_test.dart](file:///h:/water/test/presentation/subphase_1_1_2_p0_hotfix_test.dart) (5 widget & kinematic regression tests).
+
+---
+
+## [3.0.0-alpha.1] - 2026-12-01 — Stage 1: Subphase 1.1.1 — Full App & Screenshot Audit + v3.0 Master Roadmap
+### Added
+- **Comprehensive 14-Dimension Baseline Audit (`docs/audit/AQUAWILD_V3_AUDIT_AND_GAP_ANALYSIS.md`)**:
+  * Audited all 4 live baseline screenshots (`/launch`, `InteractivePourSheet`, `BiomeCompanionSelectorSheet`, `/home`) alongside the illustrated wildlife collection reference benchmark.
+  * Pinpointed exact root causes for the top-left mascot clipping (`InteractivePoolView:124-126`), `32px` right RenderFlex overflow (`InteractivePourSheet:255-272`), Ruby neck cutoff & tear-line artifacts (`AnimalFluidVesselPainter`), mobile above-the-fold `QuickLogDock` cutoff, and simulated 7-day analytics (`PredictiveAnalyticsService`).
+  * Evaluated UX/UI, Information Architecture, Feature Gaps, Technical Architecture, WCAG 2.2 AA+ Accessibility, 60/120 FPS Performance, 55+ Species Scalability, OWASP/COPPA Security, Retention Flywheels, Ethical Monetization, and Proactive Enhancements.
+- **Strict Hierarchical v3.0 Execution Plan (`docs/governance/EXECUTION_PLAN.md`)**:
+  * Defined 8 Stages, 16 Phases, and 32 granular Subphases transforming AquaWild into a 55+ species living wildlife sanctuary with continuous multi-gait locomotion, smart rotations, Mon–Sun collector album, multi-horizon analytics, Family Mode, and future-ready AR.
+- **Risk & Decision Governance Updates**:
+  * Logged `Entry 047` in `docs/governance/DECISION_LOG.md` and added Risks `R-013`–`R-016` in `docs/governance/RISKS_AND_ASSUMPTIONS.md`.
+
+---
+
 ## [2.3.0] - 2026-11-23 — Post-Launch Expansion: Subphase 10.1.3 — Nordic Glacial Fjord Plugin & Finneas the Arctic Narwhal
 ### Added
 - **Nordic Glacial Fjord Content Plugin (`NordicFjordPlugin`)**:

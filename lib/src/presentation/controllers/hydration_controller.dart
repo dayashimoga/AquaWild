@@ -45,6 +45,8 @@ class HydrationState {
 
 class HydrationNotifier extends Notifier<HydrationState> {
   HydrationRepository get _repository => ref.read(hydrationRepositoryProvider);
+  Future<void>? _initialLoadFuture;
+  bool _hasUserMutation = false;
 
   @override
   HydrationState build() {
@@ -60,26 +62,35 @@ class HydrationNotifier extends Notifier<HydrationState> {
       ),
     );
 
-    Future.microtask(() => loadToday());
+    _initialLoadFuture = Future.microtask(() => loadToday());
     return initialState;
   }
 
-  Future<void> loadToday() async {
+  Future<void> loadToday({bool force = false}) async {
+    if (force) {
+      _hasUserMutation = false;
+    } else if (_hasUserMutation) {
+      return;
+    }
     state = state.copyWith(isLoading: true);
     final entries = await _repository.getTodayEntries();
-    if (!ref.mounted) return;
+    if (!ref.mounted || (!force && _hasUserMutation)) return;
     final baseGoal = await _repository.getDailyBaseGoal();
-    if (!ref.mounted) return;
+    if (!ref.mounted || (!force && _hasUserMutation)) return;
 
     _recalculate(entries, baseGoal);
   }
 
-  Future<void> logDrink({
+  Future<HydrationEntry?> logDrink({
     required BeverageType beverage,
     required double volumeMl,
     String? notes,
   }) async {
-    if (volumeMl <= 0) return;
+    if (volumeMl <= 0) return null;
+    await _initialLoadFuture;
+    if (!ref.mounted) return null;
+    _hasUserMutation = true;
+
     final sanitizedVolume = volumeMl.clamp(1.0, 5000.0);
 
     final entry = HydrationEntry.create(
@@ -90,16 +101,31 @@ class HydrationNotifier extends Notifier<HydrationState> {
     );
 
     await _repository.saveEntry(entry);
-    if (!ref.mounted) return;
+    if (!ref.mounted) return null;
     final xpGained = (sanitizedVolume / 10).round();
     await _repository.addXp(xpGained);
-    if (!ref.mounted) return;
+    if (!ref.mounted) return null;
 
-    final updated = List<HydrationEntry>.from(state.entries)..add(entry);
+    final updated = List<HydrationEntry>.from(
+      state.entries.where((e) => e.id != entry.id),
+    )..add(entry);
     _recalculate(updated, state.goal.baseGoalMl, lastLogged: entry);
     AccessibilityAnnouncementService.announce(
       'Logged ${sanitizedVolume.toStringAsFixed(0)} ml of ${beverage.name}. Net hydration is now ${state.goal.netHydrationMl.toStringAsFixed(0)} of ${state.goal.effectiveGoalMl} ml (${state.goal.progressPercent}%).',
     );
+    return entry;
+  }
+
+  /// Undoes the most recent hydration entry (prioritizing `lastLoggedEntry`).
+  Future<HydrationEntry?> undoLastDrink() async {
+    if (state.entries.isEmpty) return null;
+    final HydrationEntry target =
+        state.lastLoggedEntry != null &&
+                state.entries.any((e) => e.id == state.lastLoggedEntry!.id)
+            ? state.lastLoggedEntry!
+            : state.entries.last;
+    await removeEntry(target.id);
+    return target;
   }
 
   Future<void> removeEntry(String id) async {

@@ -1,9 +1,11 @@
 import 'package:aquawild/src/domain/models/hydration_entry.dart';
 import 'package:aquawild/src/domain/models/predictive_analytics.dart';
 
-/// Aggregates historical logs into circadian curves, weekly trends, and dehydration risk forecasts.
+/// Aggregates authentic historical logs into circadian curves, multi-day rolling trends,
+/// and dehydration risk forecasts (with zero simulated past data stubs).
 class PredictiveAnalyticsService {
-  /// Generates a predictive analytics report based on user entries and daily target.
+  /// Generates a predictive analytics report based on user entries, daily target,
+  /// and authentic persisted historical daily summaries.
   PredictiveAnalyticsReport generateReport({
     required List<HydrationEntry> todayEntries,
     required double todayNetMl,
@@ -12,8 +14,10 @@ class PredictiveAnalyticsService {
   }) {
     final now = DateTime.now();
 
-    // 1. Build 7-day rolling window
-    final weekSummaries = pastWeekSummaries ?? _buildSimulatedWeek(now, todayNetMl, targetGoalMl);
+    // 1. Build authentic 7-day rolling window (real history or zeroed baseline)
+    final weekSummaries = (pastWeekSummaries != null && pastWeekSummaries.isNotEmpty)
+        ? pastWeekSummaries
+        : _buildAuthenticBaselineWeek(now, todayEntries.length, todayNetMl, targetGoalMl);
 
     // 2. Build 24-hour circadian hourly buckets
     final hourlyBuckets = List.generate(24, (hour) {
@@ -29,8 +33,13 @@ class PredictiveAnalyticsService {
       categoryMap[cat] = (categoryMap[cat] ?? 0.0) + e.volumeMl;
     }
 
-    // 4. Weekly average
-    final weeklyAvg = weekSummaries.fold<double>(0.0, (s, d) => s + d.netHydrationMl) / weekSummaries.length;
+    // 4. Weekly average over active days (or total window when active days == 0)
+    final activeSummaries =
+        weekSummaries.where((d) => d.netHydrationMl > 0 || d.drinksCount > 0).toList();
+    final weeklyAvg = activeSummaries.isEmpty
+        ? 0.0
+        : activeSummaries.fold<double>(0.0, (s, d) => s + d.netHydrationMl) /
+            activeSummaries.length;
 
     // 5. Predictive End-of-Day (EOD) Forecast
     // Active waking window is assumed 07:00 to 23:00 (16 hours).
@@ -41,16 +50,20 @@ class PredictiveAnalyticsService {
     final predictedEod = todayNetMl + (hourlyPace * remainingActiveHours);
 
     // 6. Dehydration Risk Index (0.0 to 1.0)
-    final deficitRatio = (targetGoalMl - predictedEod) / (targetGoalMl > 0 ? targetGoalMl : 1.0);
+    final deficitRatio =
+        (targetGoalMl - predictedEod) / (targetGoalMl > 0 ? targetGoalMl : 1.0);
     final riskScore = deficitRatio.clamp(0.0, 1.0);
 
     String insight;
     if (riskScore < 0.2) {
-      insight = 'Flawless pacing! Your projected intake meets or exceeds your metabolic hydration target.';
+      insight =
+          'Flawless pacing! Your projected intake meets or exceeds your metabolic hydration target.';
     } else if (riskScore < 0.5) {
-      insight = 'Moderate momentum. Sipping 250ml every 90 minutes will safely maintain equilibrium.';
+      insight =
+          'Moderate momentum. Sipping 250ml every 90 minutes will safely maintain equilibrium.';
     } else {
-      insight = 'Elevated deficit detected. Your current intake pace lags behind circadian requirements. Prioritize rehydration!';
+      insight =
+          'Elevated deficit detected. Your current intake pace lags behind circadian requirements. Prioritize rehydration!';
     }
 
     return PredictiveAnalyticsReport(
@@ -64,7 +77,12 @@ class PredictiveAnalyticsService {
     );
   }
 
-  List<DailyHydrationSummary> _buildSimulatedWeek(DateTime now, double todayNet, double target) {
+  List<DailyHydrationSummary> _buildAuthenticBaselineWeek(
+    DateTime now,
+    int todayDrinksCount,
+    double todayNet,
+    double target,
+  ) {
     return List.generate(7, (i) {
       final date = now.subtract(Duration(days: 6 - i));
       if (i == 6) {
@@ -72,18 +90,16 @@ class PredictiveAnalyticsService {
           date: date,
           netHydrationMl: todayNet,
           targetGoalMl: target,
-          drinksCount: (todayNet / 300).round(),
-          goalAchieved: todayNet >= target,
+          drinksCount: todayDrinksCount,
+          goalAchieved: target > 0 && todayNet >= target,
         );
       }
-      // Simulated realistic past days
-      final simulatedMl = target * (0.85 + ((i * 17) % 35) / 100.0);
       return DailyHydrationSummary(
         date: date,
-        netHydrationMl: simulatedMl,
+        netHydrationMl: 0.0,
         targetGoalMl: target,
-        drinksCount: 6,
-        goalAchieved: simulatedMl >= target,
+        drinksCount: 0,
+        goalAchieved: false,
       );
     });
   }

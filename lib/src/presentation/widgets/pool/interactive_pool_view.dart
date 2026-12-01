@@ -1,10 +1,13 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../../domain/models/wildlife_catalog_v3.dart';
+import '../../../domain/models/wildlife_species_v3.dart';
 import 'floating_red_panda_painter.dart';
-import 'mascot_kinematic_controller.dart';
 import 'pool_particles_painter.dart';
 import 'pool_water_simulation_painter.dart';
 import 'ripple_emitter.dart';
+import 'sanctuary_avian_visitor_painter.dart';
+import 'wildlife_locomotion_controller.dart';
 
 /// Full interactive top-view pool simulation widget featuring:
 /// - Procedural water caustics & ceramic tiles
@@ -15,11 +18,13 @@ import 'ripple_emitter.dart';
 class InteractivePoolView extends StatefulWidget {
   final VoidCallback? onDiveInPressed;
   final ParticleEffectType? particleEffectType;
+  final WildlifeSpeciesEntry? visitingBird;
 
   const InteractivePoolView({
     super.key,
     this.onDiveInPressed,
     this.particleEffectType,
+    this.visitingBird,
   });
 
   @override
@@ -48,8 +53,10 @@ class _InteractivePoolViewState extends State<InteractivePoolView>
   Offset? _pointerPosition;
   Offset _currentLookTarget = Offset.zero;
 
-  // Kinematic locomotion controller for tap/click-to-move pathfinding
-  MascotKinematicController? _kinematics;
+  // Unified 6-gait autonomous & tap-to-move wildlife locomotion engine
+  WildlifeLocomotionController? _kinematics;
+  WildlifeLocomotionController? _avianVisitor;
+  Size? _lastLayoutSize;
   double _lastFrameTime = 0.0;
 
   @override
@@ -119,18 +126,97 @@ class _InteractivePoolViewState extends State<InteractivePoolView>
     return LayoutBuilder(
       builder: (context, constraints) {
         final Size size = Size(constraints.maxWidth, constraints.maxHeight);
-        final Offset defaultCenter = Offset(size.width / 2, size.height * 0.42);
+        final EdgeInsets viewPadding = MediaQuery.paddingOf(context);
 
-        // Initialize kinematics controller at pool center if not yet created
-        _kinematics ??=
-            MascotKinematicController(initialPosition: defaultCenter);
+        // Ensure the 240x240 mascot canvas stays cleanly below the status bar + top pill
+        // and above the bottom CTA card across narrow phones, tablets, and desktops.
+        final double safeLeft = math.min(96.0, size.width * 0.22);
+        final double safeRight = math.max(safeLeft, size.width - safeLeft);
+        final double safeTop = math.min(
+          math.max(120.0, viewPadding.top + 118.0),
+          size.height * 0.40,
+        );
+        final double safeBottom = math.max(
+          safeTop,
+          size.height - math.max(180.0, viewPadding.bottom + 175.0),
+        );
 
         final Rect poolBounds = Rect.fromLTRB(
-          60.0,
-          70.0,
-          math.max(60.0, size.width - 60.0),
-          math.max(70.0, size.height - 120.0),
+          safeLeft,
+          safeTop,
+          safeRight,
+          safeBottom,
         );
+
+        // Exclusion obstacle rects around shoreline floating badges/rocks so curves clear them
+        final List<Rect> sanctuaryObstacles = [
+          Rect.fromLTWH(size.width * 0.30, 0, size.width * 0.40, safeTop - 16),
+          Rect.fromLTWH(size.width * 0.14, safeBottom + 16, size.width * 0.72, 220),
+        ];
+
+        final Offset defaultCenter = Offset(
+          (poolBounds.left + poolBounds.right) / 2,
+          (poolBounds.top + poolBounds.bottom) * 0.48,
+        );
+
+        final Offset avianDefaultPerch = Offset(
+          poolBounds.right - math.min(48.0, poolBounds.width * 0.16),
+          poolBounds.top + math.min(44.0, poolBounds.height * 0.18),
+        );
+
+        final bool hasValidDimensions = size.width >= 40.0 && size.height >= 40.0;
+        if (hasValidDimensions) {
+          if (_kinematics == null) {
+            _kinematics =
+                WildlifeLocomotionController(initialPosition: defaultCenter);
+          } else if (_lastLayoutSize == null ||
+              _lastLayoutSize!.width < 40.0 ||
+              _lastLayoutSize!.height < 40.0 ||
+              (_lastLayoutSize!.width - size.width).abs() > 8.0 ||
+              (_lastLayoutSize!.height - size.height).abs() > 8.0) {
+            _kinematics!.ensureWithinBounds(
+              poolBounds,
+              fallbackCenter: defaultCenter,
+            );
+          }
+
+          if (_avianVisitor == null) {
+            _avianVisitor = WildlifeLocomotionController(
+              initialPosition: avianDefaultPerch,
+              randomSeed: 99,
+              supportedGaits: const [
+                WildlifeGait.flying,
+                WildlifeGait.observing,
+                WildlifeGait.resting,
+                WildlifeGait.reacting,
+              ],
+            );
+          } else if (_lastLayoutSize == null ||
+              _lastLayoutSize!.width < 40.0 ||
+              _lastLayoutSize!.height < 40.0 ||
+              (_lastLayoutSize!.width - size.width).abs() > 8.0 ||
+              (_lastLayoutSize!.height - size.height).abs() > 8.0) {
+            _avianVisitor!.ensureWithinBounds(
+              poolBounds,
+              fallbackCenter: avianDefaultPerch,
+            );
+          }
+
+          _lastLayoutSize = size;
+        } else {
+          _kinematics ??=
+              WildlifeLocomotionController(initialPosition: defaultCenter);
+          _avianVisitor ??= WildlifeLocomotionController(
+            initialPosition: avianDefaultPerch,
+            randomSeed: 99,
+            supportedGaits: const [
+              WildlifeGait.flying,
+              WildlifeGait.observing,
+              WildlifeGait.resting,
+              WildlifeGait.reacting,
+            ],
+          );
+        }
 
         return AnimatedBuilder(
           animation: _controller,
@@ -144,11 +230,21 @@ class _InteractivePoolViewState extends State<InteractivePoolView>
                 : 0.016;
             _lastFrameTime = currentTime;
 
-            // Update kinematic locomotion simulation
-            _kinematics!.update(dt, reducedMotion: reducedMotion);
-            final MascotKinematics kState = _kinematics!.state;
+            // Update 6-gait autonomous locomotion for both mascot & visiting exotic bird
+            _kinematics!.update(
+              dt,
+              boundaryRect: poolBounds,
+              reducedMotion: reducedMotion,
+            );
+            _avianVisitor!.update(
+              dt,
+              boundaryRect: poolBounds,
+              reducedMotion: reducedMotion,
+            );
+            final WildlifeActorState kState = _kinematics!.state;
+            final WildlifeActorState birdState = _avianVisitor!.state;
 
-            // Emit wake trail ripple behind mascot when traveling
+            // Emit wake trail ripple behind mascot when swimming/transiting
             if (kState.shouldEmitWake && !reducedMotion) {
               final Offset wakeOffset = kState.velocity.distanceSquared > 1.0
                   ? kState.position -
@@ -164,9 +260,10 @@ class _InteractivePoolViewState extends State<InteractivePoolView>
               );
             }
 
-            // Trigger ambient breathing ripple from Red Panda every 2.5 seconds when idle
+            // Trigger ambient breathing ripple every 2.5 seconds when resting/observing
             if (!reducedMotion &&
-                kState.state == LocomotionState.idle &&
+                (kState.activeGait == WildlifeGait.resting ||
+                    kState.activeGait == WildlifeGait.observing) &&
                 (currentTime - _lastAmbientRippleTime) > 2.5) {
               _lastAmbientRippleTime = currentTime;
               _ripples.add(
@@ -234,7 +331,7 @@ class _InteractivePoolViewState extends State<InteractivePoolView>
               }
             }
 
-            // Gaze eye tracking towards pointer hover relative to active mascot position
+            // Gaze eye tracking towards pointer hover or autonomous curiosity sweep
             if (!reducedMotion && _pointerPosition != null) {
               final double dx =
                   ((_pointerPosition!.dx - kState.position.dx) / 160.0)
@@ -247,9 +344,12 @@ class _InteractivePoolViewState extends State<InteractivePoolView>
                   Offset.lerp(_currentLookTarget, targetLook, 0.15) ??
                       Offset.zero;
             } else {
-              _currentLookTarget =
-                  Offset.lerp(_currentLookTarget, Offset.zero, 0.08) ??
-                      Offset.zero;
+              _currentLookTarget = Offset.lerp(
+                    _currentLookTarget,
+                    reducedMotion ? Offset.zero : kState.headLookOffset,
+                    0.08,
+                  ) ??
+                  Offset.zero;
             }
 
             return MouseRegion(
@@ -264,20 +364,32 @@ class _InteractivePoolViewState extends State<InteractivePoolView>
                 behavior: HitTestBehavior.opaque,
                 onTapDown: (details) {
                   final Offset tapPos = details.localPosition;
+                  final double distToBird =
+                      (tapPos - birdState.position).distance;
                   final double distToMascot =
                       (tapPos - kState.position).distance;
 
-                  if (distToMascot < 65.0) {
-                    // Direct petting stroke on Ruby
+                  if (distToBird < 44.0) {
+                    // Direct tap on visiting Azure Kingfisher -> joyful chirp & wing flare
+                    _addRipple(tapPos, amplitude: 0.9, maxRadius: 120.0);
+                    setState(() {
+                      _pointerPosition = tapPos;
+                      _avianVisitor!.triggerReaction(intensity: 1.0);
+                    });
+                  } else if (distToMascot < 65.0) {
+                    // Direct petting stroke triggers affectionate reacting hop
                     _addRipple(tapPos, amplitude: 1.0, maxRadius: 140.0);
                     setState(() {
                       _touchImpulse = 12.0;
                       _reactionPulse = 1.0;
                       _pointerPosition = tapPos;
+                      _kinematics!.triggerReaction(intensity: 1.0);
                     });
                   } else {
-                    // Tap-to-move kinematic swim
+                    // Tap-to-move smooth cubic Bezier spline locomotion
                     _addRipple(tapPos, amplitude: 1.3, maxRadius: 200.0);
+                    _kinematics!.reactToNearbyRipple(tapPos);
+                    _avianVisitor!.reactToNearbyRipple(tapPos);
                     setState(() {
                       _touchImpulse = 10.0;
                       _touchTilt =
@@ -286,6 +398,7 @@ class _InteractivePoolViewState extends State<InteractivePoolView>
                       _kinematics!.moveTo(
                         tapPos,
                         boundaryRect: poolBounds,
+                        obstacleRects: sanctuaryObstacles,
                         immediate: reducedMotion,
                       );
                     });
@@ -330,7 +443,7 @@ class _InteractivePoolViewState extends State<InteractivePoolView>
                       height: 240,
                       child: Semantics(
                         label:
-                            'Ruby the Red Panda reclining naturally in crystal-clear highland mineral water. Tap anywhere to swim and create ripples.',
+                            'Ruby the Red Panda reclining naturally in crystal-clear highland mineral water — currently ${kState.activeGait.name}. Tap anywhere to swim and create ripples.',
                         button: true,
                         child: CustomPaint(
                           size: const Size(240, 240),
@@ -343,9 +456,43 @@ class _InteractivePoolViewState extends State<InteractivePoolView>
                             tailWagPhase: t * 1.4,
                             lookTarget: _currentLookTarget,
                             earTwitchAngle: earTwitchAngle,
-                            reactionPulse: _reactionPulse,
+                            reactionPulse: math.max(_reactionPulse, kState.reactionIntensity),
                             verticalSquash: kState.verticalSquash,
-                            isFacingLeft: kState.velocity.dx < -8.0,
+                            isFacingLeft: kState.isFacingLeft,
+                            activeGait: kState.activeGait,
+                            gaitCyclePhase: kState.gaitCyclePhase,
+                            altitude: kState.altitude,
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Layer 4: Visiting Exotic Bird (Rotated/Featured Bird coexisting across sanctuary)
+                    Positioned(
+                      left: birdState.position.dx - 55,
+                      top: birdState.position.dy - 55,
+                      width: 110,
+                      height: 110,
+                      child: Semantics(
+                        label:
+                            'Visiting ${widget.visitingBird?.animal.name ?? 'Azure Kingfisher'} exotic bird currently ${birdState.activeGait.name} around the sanctuary pond.',
+                        button: true,
+                        child: CustomPaint(
+                          size: const Size(110, 110),
+                          painter: SanctuaryAvianVisitorPainter(
+                            activeGait: birdState.activeGait,
+                            gaitCyclePhase: birdState.gaitCyclePhase,
+                            altitude: birdState.altitude,
+                            headingAngle: birdState.headingAngle,
+                            tiltAngle: birdState.momentumTilt,
+                            isFacingLeft: birdState.isFacingLeft,
+                            reactionIntensity: birdState.reactionIntensity,
+                            blinkProgress: blinkProgress,
+                            primaryPlumageColor: widget.visitingBird?.animal.accentColor ??
+                                const Color(0xFF00ACC1),
+                            breastPlumageColor: widget.visitingBird?.bellyColor ??
+                                const Color(0xFFFF8F00),
+                            crestAccentColor: widget.visitingBird?.secondaryColor ??
+                                const Color(0xFF4DD0E1),
                           ),
                         ),
                       ),

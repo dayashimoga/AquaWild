@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'composable_species_painter.dart';
+import 'storybook_reference_painters.dart';
 
 /// Precision vector silhouette paths for exotic animal hydration companions.
 /// Scales proportionally to any bounding box while preserving anatomically accurate
@@ -8,6 +10,12 @@ class AnimalSilhouettePaths {
 
   /// Generates the outer vessel clipping path for the given animal [id]
   static Path getSilhouettePath(String id, Size size) {
+    final referencePath =
+        StorybookReferencePainters.tryBuildReferencePath(id, size);
+    if (referencePath != null) {
+      return referencePath;
+    }
+
     switch (id) {
       case 'red_panda':
         return _buildRedPandaPath(size);
@@ -36,7 +44,8 @@ class AnimalSilhouettePaths {
       case 'arctic_narwhal':
         return _buildNarwhalPath(size);
       default:
-        return _buildRedPandaPath(size);
+        return ComposableSpeciesPainter.tryBuildArchetypePath(id, size) ??
+            _buildRedPandaPath(size);
     }
   }
 
@@ -62,31 +71,31 @@ class AnimalSilhouettePaths {
     // Inner tail contour meeting torso
     path.cubicTo(w * 0.25, h * 0.46, w * 0.26, h * 0.56, w * 0.28, h * 0.64);
 
-    // Left shoulder rising to head
-    path.cubicTo(w * 0.28, h * 0.54, w * 0.27, h * 0.45, w * 0.28, h * 0.38);
+    // Left shoulder rising gently to rounded cheeks (organic pear taper, zero flat rectangle wall)
+    path.cubicTo(w * 0.25, h * 0.56, w * 0.25, h * 0.44, w * 0.29, h * 0.37);
 
-    // Left cheek fur ruffs (double tuft flare)
-    path.cubicTo(w * 0.23, h * 0.35, w * 0.21, h * 0.30, w * 0.24, h * 0.26);
-    path.cubicTo(w * 0.22, h * 0.23, w * 0.24, h * 0.20, w * 0.27, h * 0.18);
+    // Left cheek fur ruffs (soft curved tufts)
+    path.cubicTo(w * 0.23, h * 0.34, w * 0.21, h * 0.29, w * 0.24, h * 0.25);
+    path.cubicTo(w * 0.22, h * 0.22, w * 0.24, h * 0.19, w * 0.27, h * 0.17);
 
-    // Left ear (rounded triangular contour with wide base)
-    path.cubicTo(w * 0.24, h * 0.14, w * 0.23, h * 0.09, w * 0.26, h * 0.07);
-    path.cubicTo(w * 0.30, h * 0.07, w * 0.35, h * 0.11, w * 0.38, h * 0.15);
+    // Left ear (rounded plush triangular contour)
+    path.cubicTo(w * 0.24, h * 0.13, w * 0.24, h * 0.08, w * 0.28, h * 0.065);
+    path.cubicTo(w * 0.32, h * 0.065, w * 0.36, h * 0.105, w * 0.39, h * 0.145);
 
     // Crown dome between ears
-    path.quadraticBezierTo(w * 0.50, h * 0.12, w * 0.62, h * 0.15);
+    path.quadraticBezierTo(w * 0.50, h * 0.115, w * 0.61, h * 0.145);
 
-    // Right ear (rounded triangular contour with wide base)
-    path.cubicTo(w * 0.65, h * 0.11, w * 0.70, h * 0.07, w * 0.74, h * 0.07);
-    path.cubicTo(w * 0.77, h * 0.09, w * 0.76, h * 0.14, w * 0.73, h * 0.18);
+    // Right ear (rounded plush triangular contour)
+    path.cubicTo(w * 0.64, h * 0.105, w * 0.68, h * 0.065, w * 0.72, h * 0.065);
+    path.cubicTo(w * 0.76, h * 0.08, w * 0.76, h * 0.13, w * 0.73, h * 0.17);
 
-    // Right cheek fur ruffs (double tuft flare)
-    path.cubicTo(w * 0.76, h * 0.20, w * 0.78, h * 0.23, w * 0.76, h * 0.26);
-    path.cubicTo(w * 0.79, h * 0.30, w * 0.77, h * 0.35, w * 0.72, h * 0.38);
+    // Right cheek fur ruffs (soft curved tufts)
+    path.cubicTo(w * 0.76, h * 0.19, w * 0.78, h * 0.22, w * 0.76, h * 0.25);
+    path.cubicTo(w * 0.79, h * 0.29, w * 0.77, h * 0.34, w * 0.71, h * 0.37);
 
-    // Right shoulder and barrel torso
-    path.cubicTo(w * 0.73, h * 0.45, w * 0.74, h * 0.54, w * 0.74, h * 0.62);
-    path.cubicTo(w * 0.81, h * 0.68, w * 0.84, h * 0.78, w * 0.80, h * 0.88);
+    // Right shoulder and softly flared seated haunch contour
+    path.cubicTo(w * 0.75, h * 0.44, w * 0.78, h * 0.55, w * 0.77, h * 0.65);
+    path.cubicTo(w * 0.83, h * 0.72, w * 0.85, h * 0.81, w * 0.80, h * 0.89);
 
     // Right rear paw
     path.cubicTo(w * 0.78, h * 0.93, w * 0.75, h * 0.96, w * 0.72, h * 0.95);

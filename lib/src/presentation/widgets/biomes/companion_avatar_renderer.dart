@@ -33,7 +33,7 @@ class CompanionAvatarRenderer extends StatefulWidget {
     this.isSelected = false,
     this.showAura = true,
     this.showBadge = true,
-    this.fillFraction = 0.70,
+    this.fillFraction = 0.0,
     this.interactionPulse = 0.0,
     this.animate = false,
   });
@@ -106,7 +106,7 @@ class _CompanionAvatarRendererState extends State<CompanionAvatarRenderer>
     final auraColor = widget.stage?.auraColor ?? accent;
 
     final double effectiveSize = widget.size;
-    final double innerVesselSize = effectiveSize * 0.72;
+    final double innerVesselSize = effectiveSize * 0.80;
     final double badgeSize = (effectiveSize * 0.38).clamp(18.0, 36.0);
 
     return Semantics(
@@ -168,20 +168,22 @@ class _CompanionAvatarRendererState extends State<CompanionAvatarRenderer>
               ),
               child: ClipOval(
                 child: Center(
-                  child: SizedBox(
-                    width: innerVesselSize,
-                    height: innerVesselSize,
-                    child: CustomPaint(
-                      size: Size(innerVesselSize, innerVesselSize),
-                      painter: AnimalFluidVesselPainter(
-                        animalId: widget.animal.id,
-                        fillFraction: widget.fillFraction,
-                        stratifiedLayers: _previewStratifiedLayers,
-                        waveSolver: _staticWaveSolver,
-                        time: 1.5,
-                        accentColor: accent,
-                        reducedMotion: true,
-                        interactionPulse: widget.interactionPulse,
+                  child: RepaintBoundary(
+                    child: SizedBox(
+                      width: innerVesselSize,
+                      height: innerVesselSize,
+                      child: CustomPaint(
+                        size: Size(innerVesselSize, innerVesselSize),
+                        painter: AnimalFluidVesselPainter(
+                          animalId: widget.animal.id,
+                          fillFraction: widget.fillFraction,
+                          stratifiedLayers: _previewStratifiedLayers,
+                          waveSolver: _staticWaveSolver,
+                          time: 1.5,
+                          accentColor: accent,
+                          reducedMotion: true,
+                          interactionPulse: widget.interactionPulse,
+                        ),
                       ),
                     ),
                   ),

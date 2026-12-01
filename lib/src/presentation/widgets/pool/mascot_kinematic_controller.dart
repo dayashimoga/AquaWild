@@ -101,6 +101,43 @@ class MascotKinematicController {
   LocomotionState get locomotionState => _state;
   bool get isMoving => _state != LocomotionState.idle;
 
+  /// Ensures current, start, and target coordinates remain safely inside [boundaryRect].
+  /// When [fallbackCenter] is provided and the mascot was initialized at a degenerate
+  /// zero/offscreen origin before viewport layout completed, resets smoothly to [fallbackCenter].
+  void ensureWithinBounds(
+    Rect boundaryRect, {
+    Offset? fallbackCenter,
+  }) {
+    final bool wasUninitializedOrigin =
+        _currentPosition.dx < 20.0 || _currentPosition.dy < 20.0;
+
+    if (wasUninitializedOrigin && fallbackCenter != null) {
+      final Offset safeCenter = Offset(
+        fallbackCenter.dx.clamp(boundaryRect.left, boundaryRect.right),
+        fallbackCenter.dy.clamp(boundaryRect.top, boundaryRect.bottom),
+      );
+      _currentPosition = safeCenter;
+      _startPosition = safeCenter;
+      _targetPosition = safeCenter;
+      _velocity = Offset.zero;
+      _state = LocomotionState.idle;
+      return;
+    }
+
+    _currentPosition = Offset(
+      _currentPosition.dx.clamp(boundaryRect.left, boundaryRect.right),
+      _currentPosition.dy.clamp(boundaryRect.top, boundaryRect.bottom),
+    );
+    _startPosition = Offset(
+      _startPosition.dx.clamp(boundaryRect.left, boundaryRect.right),
+      _startPosition.dy.clamp(boundaryRect.top, boundaryRect.bottom),
+    );
+    _targetPosition = Offset(
+      _targetPosition.dx.clamp(boundaryRect.left, boundaryRect.right),
+      _targetPosition.dy.clamp(boundaryRect.top, boundaryRect.bottom),
+    );
+  }
+
   /// Orders the mascot to navigate towards [target], constrained within [boundaryRect].
   /// If [immediate] or reduced motion is true, snaps instantly to destination.
   void moveTo(

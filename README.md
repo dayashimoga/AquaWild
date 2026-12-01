@@ -6,10 +6,10 @@
 
 **The World-Class, Cross-Platform AI-Powered Hydration & Liquid Tracking Ecosystem**
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.x%20%7C%20Dart%203.x-02569B?style=flat-square&logo=flutter)](https://flutter.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-3.38.4%20%7C%20Dart%203.10-02569B?style=flat-square&logo=flutter)](https://flutter.dev)
 [![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20Web%20%7C%20Windows%20%7C%20macOS%20%7C%20Linux-34A853?style=flat-square)](https://flutter.dev/multi-platform)
-[![Version](https://img.shields.io/badge/Version-2.0.0-00E5FF?style=flat-square)](./pubspec.yaml)
-[![Tests](https://img.shields.io/badge/Tests-323%20Passed%20%7C%20100%25-brightgreen?style=flat-square)](./test)
+[![Version](https://img.shields.io/badge/Version-3.0.0-00E5FF?style=flat-square)](./pubspec.yaml)
+[![Tests](https://img.shields.io/badge/Tests-100%25%20Passing-brightgreen?style=flat-square)](./test)
 [![Static Analysis](https://img.shields.io/badge/Analyze-0%20Issues%20%7C%20Fatal--Infos-4CAF50?style=flat-square)](./lib)
 [![Accessibility](https://img.shields.io/badge/WCAG%202.2-AA%2B%20Compliant-FF9800?style=flat-square)](./docs/governance)
 [![Security](https://img.shields.io/badge/OWASP-MASVS%20v2.0%20Certified-4CAF50?style=flat-square)](./docs/governance/SECURITY_AUDIT_MASVS.md)
@@ -146,6 +146,7 @@ graph TD
 | **`B`** | Biomes & Companions | Opens exotic companion evolution & habitat biome switcher |
 | **`P`** | Predictive Analytics | Opens dehydration risk report, hourly curve & 7-day intake |
 | **`G`** | Achievements & XP | Opens habit streaks, streak freeze shield, and badges |
+| **`F`** | Family Profile Switcher | Opens multi-profile Family Sanctuary switcher & Guardian PIN gate |
 | **`S`** | Storefront & Packs | Opens the glassmorphic premium subscription & unlock modal |
 | **`W`** | Widget Preview Studio | Opens the interactive home & lock screen widget simulator |
 | **`Ctrl+Shift+A`** / **`Cmd+Shift+A`** | Admin Command Portal | Launches the dedicated `/admin` God-Mode control center |
@@ -177,8 +178,8 @@ flutter pub get
 # 3. Run Static Analysis (Zero Warnings Policy)
 flutter analyze --fatal-infos --fatal-warnings
 
-# 4. Run Full Automated Test Suite (302 tests)
-flutter test
+# 4. Run Full Automated Test Suite
+flutter test --coverage
 
 # 5. Launch Application on your target platform
 flutter run -d chrome    # Web
@@ -192,15 +193,10 @@ flutter run              # Connected Android/iOS device
 
 ## 📦 Multi-Platform CI/CD Pipelines
 
-AquaWild incorporates 7 dedicated GitHub Actions CI/CD workflows under `.github/workflows/`:
+AquaWild incorporates GitHub Actions CI/CD pipelines under `.github/workflows/`:
 
-* **`build-all.yml`**: Master orchestrator with selective platform dispatch (`all`, `android`, `ios`, `web`, `windows`, `macos`, `linux`), nightly scheduled cron (`0 2 * * *`), quality gates (linting + secret scanning + 100% test pass rate), parallel matrix builds, and GitHub release packaging.
-* **`android.yml`**: Android APK & AAB packaging.
-* **`ios.yml`**: iOS release payload packaging on macOS runners.
-* **`web.yml`**: WebAssembly (Wasm) and HTML5 CanvasKit bundle packaging.
-* **`windows.yml`**: Windows x64 executable and zip archive packaging.
-* **`macos.yml`**: macOS `.app` bundle archive packaging.
-* **`linux.yml`**: Linux GTK3 release tarball packaging.
+* **`ci.yml`**: Runs `flutter doctor -v`, `flutter analyze --fatal-infos --fatal-warnings`, secret & `dart:io` hygiene scans, `flutter test --coverage`, and Web release verification (`flutter build web --release`).
+* **`release.yml`**: Multi-platform build matrix with selective dispatch (`all`, `android`, `web`, `windows`, `macos`, `ios`, `linux`), release tag triggers (`v*.*.*`), and automated GitHub Release artifact packaging across all 6 targets.
 * **`dependabot.yml`**: Automated dependency security audits.
 
 ---
@@ -209,15 +205,10 @@ AquaWild incorporates 7 dedicated GitHub Actions CI/CD workflows under `.github/
 
 The project is governed under a strict 10-agent ownership matrix and mandatory 12-step subphase execution protocol documented in [AGENTS.md](./AGENTS.md):
 
-* [ADR-001: Riverpod 3 State Management Architecture](./docs/adr/ADR-001-state-management-riverpod.md)
-* [ADR-002: Offline-First SQLite & Supabase Sync Engine](./docs/adr/ADR-002-offline-first-sync-supabase.md)
-* [ADR-003: 60/120 FPS Impeller Custom Fluid Shaders](./docs/adr/ADR-003-impeller-shaders-fluid-physics.md)
-* [ADR-004: Universal Multi-Platform Responsive Design](./docs/adr/ADR-004-universal-multi-platform-design.md)
-* [ADR-005: Multi-Agent Governance Protocol](./docs/adr/ADR-005-multi-agent-governance-protocol.md)
-* [ADR-006: Red Panda Kinematic Rig & Caustic Lattice](./docs/adr/ADR-006-red-panda-kinematic-rig.md)
-* [ADR-007: Zero-Gap Interfacial Wave Solver & Stratification](./docs/adr/ADR-007-zero-gap-wave-mesh.md)
-* [ADR-008: Monetization Entitlement Engine & IAP Security](./docs/adr/ADR-008-monetization-entitlement-engine.md)
-* [ADR-009: Out-of-App Widgets & Admin Command Portal](./docs/adr/ADR-009-out-of-app-widgets-admin-portal.md)
+* [ADR-001 to ADR-005: Core Architecture, Sync, Fluid Shaders & Governance](./docs/adr/ADR-001-to-005.md)
+* [ADR-006 to ADR-009: Kinematic Rig, Wave Mesh, Monetization & Admin Portal](./docs/adr/ADR-006-to-009.md)
+* [ADR-010 to ADR-014: v3.0 6-Gait Wildlife, 56 Species, Rotation, Family Mode & AR Bridge](./docs/adr/ADR-010-to-014.md)
+* [Architecture Overview](./docs/architecture/ARCHITECTURE.md)
 * [Execution Plan & Status Tracker](./docs/governance/EXECUTION_PLAN.md)
 * [Decision Log & AI Course Corrections](./docs/governance/DECISION_LOG.md)
 * [Risks & Assumptions Registry](./docs/governance/RISKS_AND_ASSUMPTIONS.md)

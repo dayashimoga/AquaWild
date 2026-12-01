@@ -278,7 +278,8 @@ void main() {
     });
 
     test('Action Log 250ml records pure water intake and awards 25 XP', () async {
-      final clock = DateTime(2026, 11, 22, 14, 0);
+      final now = DateTime.now();
+      final clock = DateTime(now.year, now.month, now.day, 14, 0);
       final result = await service.handleNotificationAction(
         actionId: NotificationAction.idLog250Ml,
         hydrationRepository: repository,
@@ -299,7 +300,8 @@ void main() {
     });
 
     test('Action Log 500ml records pure water intake and awards 50 XP', () async {
-      final clock = DateTime(2026, 11, 22, 15, 30);
+      final now = DateTime.now();
+      final clock = DateTime(now.year, now.month, now.day, 15, 30);
       final result = await service.handleNotificationAction(
         actionId: NotificationAction.idLog500Ml,
         hydrationRepository: repository,

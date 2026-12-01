@@ -1,15 +1,32 @@
 import 'dart:convert';
+import 'package:crypto/crypto.dart';
 import '../security/security_sanitization_service.dart';
 import '../../domain/models/beverage_type.dart';
 import '../../domain/models/hydration_entry.dart';
 
 /// Clean privacy-first data backup and export engine.
 /// Generates lossless JSON archives and RFC 4180 CSV spreadsheets
-/// for cross-platform data portability and clinical health reviews.
+/// with cryptographic SHA-256 tamper-detection checksums.
 class DataBackupService {
   const DataBackupService._();
 
-  /// Exports full hydration, streak, XP, and achievement telemetry to JSON
+  static const String _csvChecksumPrefix = '# SHA-256: ';
+
+  /// Computes deterministic SHA-256 digest over canonical backup content fields.
+  static String computeCanonicalJsonChecksum(Map<String, dynamic> payload) {
+    final canonical = <String, dynamic>{
+      'app': payload['app'],
+      'version': payload['version'],
+      'profile': payload['profile'],
+      'streaks': payload['streaks'],
+      'unlocked_badge_ids': payload['unlocked_badge_ids'],
+      'entries': payload['entries'],
+    };
+    final bytes = utf8.encode(jsonEncode(canonical));
+    return sha256.convert(bytes).toString();
+  }
+
+  /// Exports full hydration, streak, XP, and achievement telemetry to JSON with SHA-256 checksum.
   static String exportToJson({
     required List<HydrationEntry> entries,
     required double dailyGoalMl,
@@ -52,14 +69,17 @@ class DataBackupService {
       }).toList(),
     };
 
+    payload['checksum_algorithm'] = 'SHA-256';
+    payload['sha256_checksum'] = computeCanonicalJsonChecksum(payload);
+
     return const JsonEncoder.withIndent('  ').convert(payload);
   }
 
-  /// Exports hydration log history to spreadsheet-compatible RFC 4180 CSV
+  /// Exports hydration log history to spreadsheet-compatible RFC 4180 CSV with trailing SHA-256 integrity tag.
   static String exportToCsv(List<HydrationEntry> entries) {
-    final StringBuffer csv = StringBuffer();
+    final StringBuffer body = StringBuffer();
     // CSV Header row
-    csv.writeln(
+    body.writeln(
       'Entry ID,Timestamp (ISO),Date,Time,Beverage ID,Beverage Name,Volume (ml),Hydration Index,Net Hydration (ml),Caffeine (mg),Electrolytes (mg)',
     );
 
@@ -76,15 +96,35 @@ class DataBackupService {
               .toStringAsFixed(1);
 
       // Quote string fields that may contain spaces or commas
-      csv.writeln(
+      body.writeln(
         '"${e.id}","${e.timestamp.toIso8601String()}","$dateStr","$timeStr","${e.beverage.id}","${e.beverage.name}",${e.volumeMl},${e.beverage.hydrationIndex},$netMl,$caffeine,$electrolytes',
       );
     }
 
-    return csv.toString();
+    final bodyStr = body.toString();
+    final digest = sha256.convert(utf8.encode(bodyStr)).toString();
+    return '$bodyStr$_csvChecksumPrefix$digest\n';
   }
 
-  /// Parses and validates a JSON backup snapshot with OWASP MASVS payload verification
+  /// Verifies the trailing SHA-256 integrity comment on an AquaWild CSV export.
+  static bool verifyCsvChecksum(String csvContent) {
+    final normalized = csvContent.replaceAll('\r\n', '\n');
+    final idx = normalized.lastIndexOf(_csvChecksumPrefix);
+    if (idx < 0) return false;
+
+    final bodyPortion = normalized.substring(0, idx);
+    final trailingLine = normalized
+        .substring(idx + _csvChecksumPrefix.length)
+        .split('\n')
+        .first
+        .trim();
+    if (trailingLine.isEmpty) return false;
+
+    final expected = sha256.convert(utf8.encode(bodyPortion)).toString();
+    return expected == trailingLine;
+  }
+
+  /// Parses and validates a JSON backup snapshot with OWASP MASVS payload & SHA-256 checksum verification.
   static Map<String, dynamic>? validateAndParseBackup(String rawJson) {
     try {
       if (!SecuritySanitizationService.validateBackupPayload(rawJson)) {
@@ -92,6 +132,16 @@ class DataBackupService {
       }
       final decoded = jsonDecode(rawJson);
       if (decoded is! Map<String, dynamic>) return null;
+
+      // Verify cryptographic SHA-256 checksum whenever present (rejects tampered archives).
+      final declaredChecksum = decoded['sha256_checksum'];
+      if (declaredChecksum != null) {
+        if (declaredChecksum is! String ||
+            computeCanonicalJsonChecksum(decoded) != declaredChecksum) {
+          return null;
+        }
+      }
+
       return decoded;
     } catch (_) {
       return null;

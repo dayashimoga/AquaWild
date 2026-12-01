@@ -1,7 +1,12 @@
+import 'dart:async';
 import 'package:aquawild/src/core/constants/app_constants.dart';
 import 'package:aquawild/src/core/theme/app_colors.dart';
+import 'package:aquawild/src/domain/models/wildlife_catalog_v3.dart';
+import 'package:aquawild/src/presentation/controllers/wildlife_rotation_controller.dart';
+import 'package:aquawild/src/presentation/widgets/onboarding/hydration_calibration_sheet.dart';
 import 'package:aquawild/src/presentation/widgets/pool/interactive_pool_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Launch screen displaying the detailed animated SVG Red Panda relaxing
@@ -11,15 +16,30 @@ import 'package:go_router/go_router.dart';
 class LaunchScreen extends StatelessWidget {
   const LaunchScreen({super.key});
 
+  WildlifeSpeciesEntry? _resolveDailyVisitingBird(BuildContext context) {
+    final hasScope =
+        context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
+            null;
+    if (!hasScope) return null;
+    try {
+      final container = ProviderScope.containerOf(context, listen: false);
+      return container.read(wildlifeRotationProvider).currentRotation.dailyVisitingBird;
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final visitingBird = _resolveDailyVisitingBird(context);
     return Scaffold(
       backgroundColor: AppColors.surfaceAbyssal,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // 1. Interactive 60/120 FPS Procedural Pool Simulation & Red Panda Mascot (Receives all gestures across canvas)
+          // 1. Interactive 60/120 FPS Procedural Pool Simulation & Daily Rotated Bird Visitor
           InteractivePoolView(
+            visitingBird: visitingBird,
             onDiveInPressed: () => context.go('/home'),
           ),
 
@@ -149,6 +169,39 @@ class LaunchScreen extends StatelessWidget {
                                         Icon(Icons.arrow_forward_rounded, size: 20),
                                       ],
                                     ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: Semantics(
+                              button: true,
+                              label: 'Personalize daily hydration goal and match sanctuary companion',
+                              child: OutlinedButton.icon(
+                                onPressed: () {
+                                  unawaited(
+                                    HydrationCalibrationSheet.show(
+                                      context,
+                                      onCompleted: () => context.go('/home'),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.tune_rounded, size: 17),
+                                label: const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text('Personalize Goal & Companion'),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  side: BorderSide(
+                                    color: AppColors.cyanPrimary.withValues(alpha: 0.45),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(24),
                                   ),
                                 ),
                               ),

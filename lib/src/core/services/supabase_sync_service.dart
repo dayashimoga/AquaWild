@@ -7,9 +7,13 @@ class SupabaseSyncService {
   final List<SyncQueueItem> _queue = [];
   bool _isOnline = true;
   DateTime? _lastSyncTime;
+  int _blockedChildSyncCount = 0;
 
   /// Number of pending items awaiting sync.
   int get pendingCount => _queue.length;
+
+  /// Number of local-only/kid mutations intercepted by COPPA/GDPR-K guardrails.
+  int get blockedChildSyncCount => _blockedChildSyncCount;
 
   /// Whether client currently has active network connectivity.
   bool get isOnline => _isOnline;
@@ -22,9 +26,29 @@ class SupabaseSyncService {
     _isOnline = online;
   }
 
+  /// Checks whether [item] originates from a protected child/local-only profile.
+  static bool isChildOrLocalRestrictedPayload(SyncQueueItem item) {
+    final payload = item.payload;
+    if (payload['isLocalOnly'] == true) return true;
+    final ageGroup = payload['ageGroup']?.toString().toLowerCase();
+    if (ageGroup == 'kid') return true;
+    final profilePrefix = payload['profilePrefix']?.toString() ?? '';
+    if (profilePrefix.contains('_kid_')) return true;
+    return false;
+  }
+
   /// Enqueue a mutation for offline-first replication.
-  void enqueue(SyncQueueItem item) {
+  /// Returns `false` and blocks persistence cleanly when child/local-only guardrails trigger.
+  bool enqueue(
+    SyncQueueItem item, {
+    bool isLocalOnlyProfile = false,
+  }) {
+    if (isLocalOnlyProfile || isChildOrLocalRestrictedPayload(item)) {
+      _blockedChildSyncCount++;
+      return false;
+    }
     _queue.add(item);
+    return true;
   }
 
   /// Remove item from queue.

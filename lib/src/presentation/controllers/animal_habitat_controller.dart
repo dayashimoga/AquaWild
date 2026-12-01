@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/repositories/hydration_repository.dart';
 import '../../domain/models/animal_evolution_stage.dart';
 import '../../domain/models/exotic_animal.dart';
+import '../../domain/models/wildlife_catalog_v3.dart';
 import 'hydration_controller.dart';
 import 'monetization_controller.dart';
 
@@ -44,6 +45,7 @@ class AnimalHabitatState {
 
 class AnimalHabitatNotifier extends Notifier<AnimalHabitatState> {
   HydrationRepository get _repository => ref.read(hydrationRepositoryProvider);
+  Future<void>? _loadFuture;
 
   @override
   AnimalHabitatState build() {
@@ -63,22 +65,27 @@ class AnimalHabitatNotifier extends Notifier<AnimalHabitatState> {
       xpUntilNextStage: AnimalEvolutionStage.defaultStages[1].requiredXp,
     );
 
-    Future.microtask(() => loadState());
+    _loadFuture = Future.microtask(() => loadState());
     return initialState;
   }
+
+  /// Ensures initial persisted animal & XP state has loaded before mutations.
+  Future<void> ensureLoaded() => _loadFuture ??= loadState();
 
   Future<void> loadState() async {
     final animalId = await _repository.getSelectedAnimalId();
     if (!ref.mounted) return;
     final xp = await _repository.getUserXp();
     if (!ref.mounted) return;
-    final animal = ExoticAnimal.findById(animalId);
+    final animal = WildlifeCatalogV3.findAnimalById(animalId);
 
     _updateState(animal, xp);
   }
 
   Future<void> selectAnimal(String animalId) async {
-    final animal = ExoticAnimal.findById(animalId);
+    await ensureLoaded();
+    if (!ref.mounted) return;
+    final animal = WildlifeCatalogV3.findAnimalById(animalId);
     await _repository.setSelectedAnimalId(animalId);
     if (!ref.mounted) return;
     _updateState(animal, state.userXp);
@@ -87,8 +94,14 @@ class AnimalHabitatNotifier extends Notifier<AnimalHabitatState> {
   Future<void> addXp(int xp) async {
     await _repository.addXp(xp);
     if (!ref.mounted) return;
-    final total = state.userXp + xp;
+    final total = (state.userXp + xp).clamp(0, 1 << 30);
     _updateState(state.activeAnimal, total);
+  }
+
+  /// Safely reverses previously awarded XP (e.g., when undoing a logged drink).
+  Future<void> deductXp(int xp) async {
+    if (xp <= 0) return;
+    await addXp(-xp);
   }
 
   void _updateState(ExoticAnimal animal, int xp) {

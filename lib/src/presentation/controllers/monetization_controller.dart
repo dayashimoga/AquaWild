@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/security/receipt_verification_service.dart';
 import '../../data/repositories/monetization_repository.dart';
-import '../../domain/models/exotic_animal.dart';
 import '../../domain/models/monetization_models.dart';
+import '../../domain/models/wildlife_catalog_v3.dart';
 
 /// Riverpod provider for purchase receipt validation service
 final receiptVerificationServiceProvider =
@@ -39,7 +39,7 @@ class MonetizationState {
   /// Set of animal IDs unlocked via IAP packs or Pro
   Set<String> get unlockedAnimalIds {
     if (isPro) {
-      return ExoticAnimal.allAnimals.map((a) => a.id).toSet();
+      return WildlifeCatalogV3.allAnimals.map((a) => a.id).toSet();
     }
     final Set<String> result = {};
     for (final ent in entitlements) {
@@ -72,11 +72,29 @@ class MonetizationState {
     return entitlements.any((e) => e.kind == EntitlementKind.seasonalPass);
   }
 
+  /// Whether user holds multi-profile Family Sanctuary entitlement.
+  bool get hasFamilyPlanEntitlement {
+    if (!isPro) return false;
+    return activeTier == SubscriptionTier.familySanctuary ||
+        activeTier == SubscriptionTier.proLifetime ||
+        activeTier == SubscriptionTier.collectorsPro;
+  }
+
+  /// Whether user holds Collector's Pro or lifetime seasonal bird drop access.
+  bool get hasCollectorsBirdAccess {
+    if (isPro &&
+        (activeTier == SubscriptionTier.collectorsPro ||
+            activeTier == SubscriptionTier.proLifetime)) {
+      return true;
+    }
+    return entitlements.any((e) => e.sku.contains('bird'));
+  }
+
   /// Evaluates whether a companion is unlocked via Pro, IAP pack, or XP progression
   bool isAnimalUnlocked(String animalId, int userXp) {
     if (isPro) return true;
     if (unlockedAnimalIds.contains(animalId)) return true;
-    final animal = ExoticAnimal.findById(animalId);
+    final animal = WildlifeCatalogV3.findAnimalById(animalId);
     return userXp >= animal.unlockXp;
   }
 
@@ -166,9 +184,11 @@ class MonetizationNotifier extends Notifier<MonetizationState> {
 
     switch (tier) {
       case SubscriptionTier.proMonthly:
+      case SubscriptionTier.familySanctuary:
         expiresAt = now.add(const Duration(days: 30));
         break;
       case SubscriptionTier.proAnnual:
+      case SubscriptionTier.collectorsPro:
         expiresAt = now.add(const Duration(days: 365));
         break;
       case SubscriptionTier.proLifetime:

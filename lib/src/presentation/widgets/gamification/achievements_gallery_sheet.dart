@@ -3,6 +3,8 @@ import 'package:aquawild/src/domain/models/achievement_badge.dart';
 import 'package:aquawild/src/domain/models/hydration_streak.dart';
 import 'package:aquawild/src/domain/models/seasonal_challenge.dart';
 import 'package:aquawild/src/presentation/controllers/gamification_controller.dart';
+import 'package:aquawild/src/presentation/widgets/gamification/quests_synergy_panel.dart';
+import 'package:aquawild/src/presentation/widgets/wildlife/weekly_collection_album_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -84,31 +86,42 @@ class AchievementsGallerySheet extends ConsumerWidget {
           const SizedBox(height: 14),
 
           Expanded(
-            child: ListView(
+            child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              children: [
-                // 1. Streak Stats Card
-                _buildStreakCard(context, ref, streak),
-                const SizedBox(height: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // 1. Streak Stats Card
+                  _buildStreakCard(context, ref, streak),
+                  const SizedBox(height: 16),
 
-                // 2. Active Seasonal Challenge Card
-                _buildSeasonalCard(context, ref, challenge),
-                const SizedBox(height: 20),
+                  // 2. Signature Mon–Sun Weekly Collector Strip
+                  const WeeklyCollectionAlbumStrip(),
+                  const SizedBox(height: 16),
 
-                // 3. Achievements Catalog Header
-                const Text(
-                  'Achievement Badges (12)',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                  // 3. Rotating Quests, Streak Recovery, Wildlife Synergy & Habitat Restoration
+                  const QuestsSynergyPanel(),
+                  const SizedBox(height: 18),
+
+                  // 4. Active Seasonal Challenge Card
+                  _buildSeasonalCard(context, ref, challenge),
+                  const SizedBox(height: 20),
+
+                  // 5. Achievements Catalog Header
+                  const Text(
+                    'Achievement Badges (12)',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
+                  const SizedBox(height: 12),
 
-                // Badges List
-                ...state.badges.map((b) => _buildBadgeTile(b)),
-              ],
+                  // Badges List
+                  ...state.badges.map((b) => _buildBadgeTile(b)),
+                ],
+              ),
             ),
           ),
         ],
@@ -134,50 +147,58 @@ class AchievementsGallerySheet extends ConsumerWidget {
             ),
             child: Text(streak.fireEmoji, style: const TextStyle(fontSize: 28)),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 10,
               children: [
-                Text(
-                  '${streak.currentStreakDays} Day Streak',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${streak.currentStreakDays} Day Streak',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      'Personal Best: ${streak.longestStreakDays} Days • Freezes: ${streak.streakFreezesAvailable}',
+                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ],
+                ),
+                if (streak.streakFreezesAvailable > 0)
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF00E5FF).withValues(alpha: 0.2),
+                      foregroundColor: const Color(0xFF00E5FF),
+                      elevation: 0,
+                      side: const BorderSide(color: Color(0xFF00E5FF)),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    ),
+                    onPressed: () {
+                      AudioHapticsService.playTap();
+                      ref.read(gamificationProvider.notifier).deployStreakFreeze();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          backgroundColor: Color(0xFF0F2647),
+                          content: Text(
+                            '❄️ Streak Freeze deployed! Tomorrow’s streak is shielded.',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                        ),
+                      );
+                    },
+                    child: const Text('Equip ❄️', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                   ),
-                ),
-                Text(
-                  'Personal Best: ${streak.longestStreakDays} Days • Freezes: ${streak.streakFreezesAvailable}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
-                ),
               ],
             ),
           ),
-          if (streak.streakFreezesAvailable > 0)
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00E5FF).withValues(alpha: 0.2),
-                foregroundColor: const Color(0xFF00E5FF),
-                elevation: 0,
-                side: const BorderSide(color: Color(0xFF00E5FF)),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              ),
-              onPressed: () {
-                AudioHapticsService.playTap();
-                ref.read(gamificationProvider.notifier).deployStreakFreeze();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    backgroundColor: Color(0xFF0F2647),
-                    content: Text(
-                      '❄️ Streak Freeze deployed! Tomorrow’s streak is shielded.',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
-                );
-              },
-              child: const Text('Equip ❄️', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-            ),
         ],
       ),
     );
@@ -240,8 +261,11 @@ class AchievementsGallerySheet extends ConsumerWidget {
             borderRadius: BorderRadius.circular(3),
           ),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
               Text(
                 '${challenge.currentXp} / ${challenge.targetXp} XP',
@@ -307,26 +331,32 @@ class AchievementsGallerySheet extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      badge.title,
-                      style: TextStyle(
-                        color: unlocked ? Colors.white : Colors.white60,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 2,
+                    children: [
+                      Text(
+                        badge.title,
+                        style: TextStyle(
+                          color: unlocked ? Colors.white : Colors.white60,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                       ),
-                    ),
-                    Text(
-                      '+${badge.xpReward} XP',
-                      style: const TextStyle(
-                        color: Color(0xFFFFB703),
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
+                      Text(
+                        '+${badge.xpReward} XP',
+                        style: const TextStyle(
+                          color: Color(0xFFFFB703),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 3),
                 Text(

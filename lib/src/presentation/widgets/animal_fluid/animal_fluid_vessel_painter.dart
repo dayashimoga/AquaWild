@@ -2,6 +2,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../domain/models/fluid_layer.dart';
 import 'animal_silhouette_paths.dart';
+import 'composable_species_painter.dart';
+import 'fluid_inclusion_particles.dart';
+import 'fluid_shader_cache.dart';
+import 'species_accessory_painter.dart';
+import 'storybook_reference_painters.dart';
 import 'wave_column_solver.dart';
 
 /// Hardware-accelerated CustomPainter rendering:
@@ -22,6 +27,7 @@ class AnimalFluidVesselPainter extends CustomPainter {
   final bool reducedMotion;
   final Color accentColor;
   final double interactionPulse; // 0.0 to 1.0 decaying pulse on tap
+  final String? equippedAccessoryId;
 
   final Paint _glassOutlinePaint = Paint()
     ..style = PaintingStyle.stroke
@@ -92,10 +98,33 @@ class AnimalFluidVesselPainter extends CustomPainter {
     ..style = PaintingStyle.fill
     ..color = const Color(0x55FF8A80);
   final Paint _pandaBlushPaint = Paint()..style = PaintingStyle.fill;
-  final Paint _pandaTearStripePaint = Paint()
+  final Paint _pandaTearPatchPaint = Paint()
+    ..style = PaintingStyle.fill
+    ..color = const Color(0xCC6D2912);
+  final Paint _pandaIrisPaint = Paint()..style = PaintingStyle.fill;
+  final Paint _pandaForepawPaint = Paint()
+    ..style = PaintingStyle.fill
+    ..color = const Color(0xFF281913);
+  final Paint _pandaPawPadPaint = Paint()
+    ..style = PaintingStyle.fill
+    ..color = const Color(0xFFEFE0C9);
+  final Paint _stratumPaint = Paint()..style = PaintingStyle.fill;
+  final Paint _subsurfaceGlowPaint = Paint()..style = PaintingStyle.fill;
+  final Paint _neckFeatherPaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 10.0
+    ..strokeCap = StrokeCap.round
+    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.0);
+  final Paint _contourRefractionPaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 4.2
+    ..color = const Color(0x28FFFFFF);
+  final FluidInclusionParticles _inclusionsRenderer = FluidInclusionParticles();
+  final Paint _innerGlassSpecularPaint = Paint()
     ..style = PaintingStyle.stroke
     ..strokeCap = StrokeCap.round
-    ..color = const Color(0xAA3E2723);
+    ..strokeWidth = 3.2
+    ..color = const Color(0x38FFFFFF);
   final Paint _pandaEyeBasePaint = Paint()
     ..style = PaintingStyle.fill
     ..color = const Color(0xFF2C1810);
@@ -173,6 +202,7 @@ class AnimalFluidVesselPainter extends CustomPainter {
     required this.accentColor,
     this.reducedMotion = false,
     this.interactionPulse = 0.0,
+    this.equippedAccessoryId,
   });
 
   @override
@@ -196,7 +226,7 @@ class AnimalFluidVesselPainter extends CustomPainter {
       canvas.save();
       canvas.clipPath(animalPath);
 
-      _drawStratifiedFluid(canvas, size, surfacePoints);
+      _drawStratifiedFluid(canvas, size, animalPath, surfacePoints);
 
       // Interior species accents
       if (animalId == 'capybara') {
@@ -218,6 +248,17 @@ class AnimalFluidVesselPainter extends CustomPainter {
 
     // 5. Draw exterior companion details & interactive overlays (steam, towels, pulsing gills, faces)
     _drawSpeciesExteriorDetails(canvas, size, surfacePoints);
+
+    // 6. Optional companion wardrobe headwear/scarf/charm overlay
+    if (equippedAccessoryId != null && equippedAccessoryId!.isNotEmpty) {
+      SpeciesAccessoryPainter.tryDrawAccessory(
+        canvas,
+        size,
+        equippedAccessoryId,
+        time: time,
+        reducedMotion: reducedMotion,
+      );
+    }
   }
 
   void _drawSpeciesAnatomicalUnderlay(
@@ -231,6 +272,16 @@ class AnimalFluidVesselPainter extends CustomPainter {
     final double w = size.width;
     final double h = size.height;
     final Rect bounds = Rect.fromLTWH(0, 0, w, h);
+
+    if (StorybookReferencePainters.tryDrawUnderlay(
+      canvas,
+      size,
+      bounds,
+      animalId,
+    )) {
+      canvas.restore();
+      return;
+    }
 
     switch (animalId) {
       case 'red_panda':
@@ -246,7 +297,14 @@ class AnimalFluidVesselPainter extends CustomPainter {
         _drawSeaOtterAnatomicalUnderlay(canvas, size, bounds);
         break;
       default:
-        _drawGenericCompanionUnderlay(canvas, size, bounds);
+        if (!ComposableSpeciesPainter.tryDrawArchetypeUnderlay(
+          canvas,
+          size,
+          bounds,
+          animalId,
+        )) {
+          _drawGenericCompanionUnderlay(canvas, size, bounds);
+        }
         break;
     }
 
@@ -257,29 +315,26 @@ class AnimalFluidVesselPainter extends CustomPainter {
     final double w = size.width;
     final double h = size.height;
 
-    // 1. Warm highland auburn fur body gradient
-    _underlayBodyPaint.shader = const LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: [
-        Color(0xFFE64A19), // Highland auburn red
-        Color(0xFFD84315),
-        Color(0xFFBF360C),
-        Color(0xFF3E2723), // Dark espresso belly / limb base
-      ],
-      stops: [0.0, 0.35, 0.70, 1.0],
-    ).createShader(bounds);
+    // 1. Warm highland auburn fur body gradient (cached GPU shader)
+    _underlayBodyPaint.shader =
+        FluidShaderCache.instance.getOrCreateLinearStratumShader(
+      topY: bounds.top,
+      bottomY: bounds.bottom,
+      width: bounds.width,
+      bottomColor: const Color(0xFF3E2723),
+      middleColor: const Color(0xFFBF360C),
+      topColor: const Color(0xFFE64A19),
+    );
     canvas.drawRect(bounds, _underlayBodyPaint);
 
-    // 2. Volumetric depth vignette
-    _underlayDepthPaint.shader = RadialGradient(
-      center: const Alignment(0.0, -0.2),
-      radius: 0.85,
-      colors: [
-        Colors.transparent,
-        Colors.black.withValues(alpha: 0.28),
-      ],
-    ).createShader(bounds);
+    // 2. Volumetric depth vignette (cached GPU shader)
+    _underlayDepthPaint.shader =
+        FluidShaderCache.instance.getOrCreateRadialGlowShader(
+      center: Offset(w * 0.5, h * 0.35),
+      radius: math.max(w, h) * 0.65,
+      innerColor: Colors.transparent,
+      outerColor: Colors.black.withValues(alpha: 0.28),
+    );
     canvas.drawRect(bounds, _underlayDepthPaint);
 
     // 3. Fluffy Cream-White Chest Bib
@@ -429,26 +484,24 @@ class AnimalFluidVesselPainter extends CustomPainter {
   }
 
   void _drawGenericCompanionUnderlay(Canvas canvas, Size size, Rect bounds) {
-    _underlayBodyPaint.shader = LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: [
-        accentColor.withValues(alpha: 0.40),
-        accentColor.withValues(alpha: 0.22),
-        const Color(0xFF1A1A2E).withValues(alpha: 0.60),
-      ],
-      stops: const [0.0, 0.6, 1.0],
-    ).createShader(bounds);
+    _underlayBodyPaint.shader =
+        FluidShaderCache.instance.getOrCreateLinearStratumShader(
+      topY: bounds.top,
+      bottomY: bounds.bottom,
+      width: bounds.width,
+      bottomColor: const Color(0xFF1A1A2E).withValues(alpha: 0.60),
+      middleColor: accentColor.withValues(alpha: 0.22),
+      topColor: accentColor.withValues(alpha: 0.40),
+    );
     canvas.drawRect(bounds, _underlayBodyPaint);
 
-    _underlayDepthPaint.shader = RadialGradient(
-      center: const Alignment(0.0, -0.1),
-      radius: 0.85,
-      colors: [
-        Colors.white.withValues(alpha: 0.12),
-        Colors.transparent,
-      ],
-    ).createShader(bounds);
+    _underlayDepthPaint.shader =
+        FluidShaderCache.instance.getOrCreateRadialGlowShader(
+      center: Offset(size.width * 0.5, size.height * 0.42),
+      radius: math.max(size.width, size.height) * 0.65,
+      innerColor: Colors.white.withValues(alpha: 0.12),
+      outerColor: Colors.transparent,
+    );
     canvas.drawRect(bounds, _underlayDepthPaint);
   }
 
@@ -472,6 +525,7 @@ class AnimalFluidVesselPainter extends CustomPainter {
   void _drawStratifiedFluid(
     Canvas canvas,
     Size size,
+    Path animalPath,
     List<Offset> surfacePoints,
   ) {
     if (stratifiedLayers.isEmpty || surfacePoints.isEmpty) return;
@@ -490,8 +544,7 @@ class AnimalFluidVesselPainter extends CustomPainter {
       currentBaseY = nominalTops[l];
     }
 
-    // 2. Pre-generate continuous interfacial boundary vertices for all internal interfaces (l = 0 .. numLayers - 2)
-    // Using identical vertex sample density ensuring 0.0px gap between layer l and layer l+1
+    // 2. Pre-generate continuous interfacial boundary vertices for all internal interfaces
     final List<List<Offset>> internalInterfaces = [];
     const int sampleSteps = 32;
     final double stepX = size.width / sampleSteps;
@@ -516,17 +569,15 @@ class AnimalFluidVesselPainter extends CustomPainter {
       internalInterfaces.add(points);
     }
 
-    // 3. Draw each stratum with locked, gap-free polygonal boundaries
+    // 3. Draw each stratum with cached luminous translucent gradient shaders
     for (int l = 0; l < numLayers; l++) {
       final layer = stratifiedLayers[l];
-      final List<Offset> topPoints = (l == numLayers - 1)
-          ? surfacePoints
-          : internalInterfaces[l];
+      final List<Offset> topPoints =
+          (l == numLayers - 1) ? surfacePoints : internalInterfaces[l];
 
       final Path layerPath = Path();
       layerPath.moveTo(topPoints.first.dx, topPoints.first.dy);
 
-      // Forward pass across top boundary
       for (int i = 1; i < topPoints.length; i++) {
         final prev = topPoints[i - 1];
         final curr = topPoints[i];
@@ -536,7 +587,6 @@ class AnimalFluidVesselPainter extends CustomPainter {
       }
       layerPath.lineTo(topPoints.last.dx, topPoints.last.dy);
 
-      // Reverse pass across bottom boundary (strictly locked to stratum below)
       if (l == 0) {
         layerPath.lineTo(size.width, size.height);
         layerPath.lineTo(0, size.height);
@@ -555,32 +605,81 @@ class AnimalFluidVesselPainter extends CustomPainter {
 
       layerPath.close();
 
-      // Stratum gradient
-      final double stratumTop = topPoints.map((p) => p.dy).reduce(math.min);
-      final double stratumBottom = (l == 0)
-          ? size.height
-          : internalInterfaces[l - 1].map((p) => p.dy).reduce(math.max);
+      double stratumTop = topPoints.first.dy;
+      for (int i = 1; i < topPoints.length; i++) {
+        if (topPoints[i].dy < stratumTop) stratumTop = topPoints[i].dy;
+      }
+      double stratumBottom = size.height;
+      if (l > 0) {
+        final bPts = internalInterfaces[l - 1];
+        stratumBottom = bPts.first.dy;
+        for (int i = 1; i < bPts.length; i++) {
+          if (bPts[i].dy > stratumBottom) stratumBottom = bPts[i].dy;
+        }
+      }
 
-      final Paint stratumPaint = Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.bottomCenter,
-          end: Alignment.topCenter,
-          colors: [
-            layer.beverage.secondaryColor,
-            layer.beverage.primaryColor,
-          ],
-        ).createShader(
-          Rect.fromLTRB(0, stratumTop, size.width, stratumBottom),
+      final Color topFeatherColor = Color.lerp(
+        layer.beverage.primaryColor,
+        Colors.white,
+        0.16,
+      )!
+          .withValues(alpha: l == numLayers - 1 ? 0.44 : 0.62);
+
+      _stratumPaint.shader =
+          FluidShaderCache.instance.getOrCreateLinearStratumShader(
+        topY: stratumTop,
+        bottomY: stratumBottom,
+        width: size.width,
+        bottomColor: layer.beverage.secondaryColor.withValues(alpha: 0.74),
+        middleColor: layer.beverage.primaryColor.withValues(alpha: 0.58),
+        topColor: topFeatherColor,
+      );
+
+      canvas.drawPath(layerPath, _stratumPaint);
+
+      // Soft internal subsurface radial glow so fluid gleams inside the silhouette
+      if (stratumBottom - stratumTop > 18.0) {
+        _subsurfaceGlowPaint.shader =
+            FluidShaderCache.instance.getOrCreateRadialGlowShader(
+          center: Offset(size.width * 0.48, (stratumTop + stratumBottom) * 0.5),
+          radius: math.max(size.width * 0.35, 18.0),
+          innerColor: Colors.white.withValues(alpha: 0.16),
+          outerColor: Colors.transparent,
         );
-
-      canvas.drawPath(layerPath, stratumPaint);
+        canvas.drawPath(layerPath, _subsurfaceGlowPaint);
+      }
 
       if (!reducedMotion) {
         _drawLayerBubbles(canvas, size, stratumTop, stratumBottom, l);
       }
     }
 
-    // 4. Draw crisp specular interfacial meniscus separation lines
+    // 4. Floating beverage-matched inclusions (Ice Cubes, Yuzu Wheels, Tea Leaves, Micro-foam)
+    _inclusionsRenderer.paintInclusions(
+      canvas: canvas,
+      size: size,
+      layers: stratifiedLayers,
+      surfacePoints: surfacePoints,
+      layerTops: nominalTops,
+      time: time,
+      reducedMotion: reducedMotion,
+      interactionPulse: interactionPulse,
+    );
+
+    // 5. Contour inner-wall light refraction + luminous specular glass sheen
+    canvas.drawPath(animalPath, _contourRefractionPaint);
+
+    final Path glassSheenArc = Path()
+      ..moveTo(size.width * 0.69, size.height * 0.44)
+      ..quadraticBezierTo(
+        size.width * 0.75,
+        size.height * 0.64,
+        size.width * 0.72,
+        size.height * 0.84,
+      );
+    canvas.drawPath(glassSheenArc, _innerGlassSpecularPaint);
+
+    // 6. Smooth interfacial meniscus separation lines
     if (!reducedMotion) {
       for (int l = 0; l < internalInterfaces.length; l++) {
         final ifacePoints = internalInterfaces[l];
@@ -598,8 +697,8 @@ class AnimalFluidVesselPainter extends CustomPainter {
       }
     }
 
-    // 5. Free surface specular meniscus highlight on top stratum (dual-pass glow + core)
-    if (!reducedMotion && surfacePoints.isNotEmpty) {
+    // 7. Smooth neck-free feathered crown glow + custom beverage-tinted meniscus
+    if (surfacePoints.isNotEmpty) {
       final Path meniscusPath = Path();
       for (int i = 0; i < surfacePoints.length; i++) {
         if (i == 0) {
@@ -612,8 +711,21 @@ class AnimalFluidVesselPainter extends CustomPainter {
           meniscusPath.quadraticBezierTo(prev.dx, prev.dy, midX, midY);
         }
       }
-      canvas.drawPath(meniscusPath, _meniscusGlowPaint);
-      canvas.drawPath(meniscusPath, _meniscusHighlight);
+
+      final Color topBeverageGlow = stratifiedLayers.last.beverage.primaryColor;
+      _neckFeatherPaint.color = topBeverageGlow.withValues(alpha: 0.24);
+      canvas.drawPath(meniscusPath, _neckFeatherPaint);
+
+      if (!reducedMotion) {
+        _meniscusGlowPaint.color = Color.lerp(
+          topBeverageGlow,
+          Colors.white,
+          0.55,
+        )!
+            .withValues(alpha: 0.42);
+        canvas.drawPath(meniscusPath, _meniscusGlowPaint);
+        canvas.drawPath(meniscusPath, _meniscusHighlight);
+      }
     }
   }
 
@@ -691,12 +803,13 @@ class AnimalFluidVesselPainter extends CustomPainter {
       final Offset center =
           Offset(surfacePoint.dx, surfacePoint.dy - (radius * 0.2) + bobbing);
 
-      // Yuzu fruit gradient
-      _yuzuFruitPaint.shader = const RadialGradient(
-        colors: [Color(0xFFFFF176), Color(0xFFFFB300), Color(0xFFF57C00)],
-        stops: [0.0, 0.7, 1.0],
-      ).createShader(
-        Rect.fromCircle(center: center, radius: radius),
+      // Yuzu fruit gradient (cached GPU shader)
+      _yuzuFruitPaint.shader =
+          FluidShaderCache.instance.getOrCreateRadialGlowShader(
+        center: center,
+        radius: radius,
+        innerColor: const Color(0xFFFFF176),
+        outerColor: const Color(0xFFF57C00),
       );
 
       canvas.drawCircle(center, radius, _yuzuFruitPaint);
@@ -1099,22 +1212,20 @@ class AnimalFluidVesselPainter extends CustomPainter {
       ..close();
     canvas.drawPath(rightEarInner, _pandaPinkEarPaint);
 
-    // Dense White Inner Ear Fur Tufts
+    // Soft Curved Cream Inner Ear Fur Tufts (replaces sharp sawblade triangles)
     final Path leftEarTuft = Path()
-      ..moveTo(w * 0.29, h * 0.16)
-      ..lineTo(w * 0.31, h * 0.11)
-      ..lineTo(w * 0.33, h * 0.14)
-      ..lineTo(w * 0.35, h * 0.10)
-      ..lineTo(w * 0.36, h * 0.15)
+      ..moveTo(w * 0.285, h * 0.155)
+      ..quadraticBezierTo(w * 0.295, h * 0.105, w * 0.335, h * 0.105)
+      ..quadraticBezierTo(w * 0.355, h * 0.125, w * 0.355, h * 0.155)
+      ..quadraticBezierTo(w * 0.320, h * 0.145, w * 0.285, h * 0.155)
       ..close();
     canvas.drawPath(leftEarTuft, _pandaWhiteFurPaint);
 
     final Path rightEarTuft = Path()
-      ..moveTo(w * 0.64, h * 0.15)
-      ..lineTo(w * 0.65, h * 0.10)
-      ..lineTo(w * 0.67, h * 0.14)
-      ..lineTo(w * 0.69, h * 0.11)
-      ..lineTo(w * 0.71, h * 0.16)
+      ..moveTo(w * 0.645, h * 0.155)
+      ..quadraticBezierTo(w * 0.645, h * 0.125, w * 0.665, h * 0.105)
+      ..quadraticBezierTo(w * 0.705, h * 0.105, w * 0.715, h * 0.155)
+      ..quadraticBezierTo(w * 0.680, h * 0.145, w * 0.645, h * 0.155)
       ..close();
     canvas.drawPath(rightEarTuft, _pandaWhiteFurPaint);
 
@@ -1167,17 +1278,20 @@ class AnimalFluidVesselPainter extends CustomPainter {
     canvas.drawCircle(Offset(w * 0.33, h * 0.29), w * 0.032, _pandaBlushPaint);
     canvas.drawCircle(Offset(w * 0.67, h * 0.29), w * 0.032, _pandaBlushPaint);
 
-    // 3. Red Panda Characteristic Dark Tear Stripes
-    // Dark auburn/espresso vertical stripes from eyes down cheeks
-    final Path leftTearStripe = Path()
-      ..moveTo(w * 0.40, h * 0.22)
-      ..quadraticBezierTo(w * 0.38, h * 0.26, w * 0.37, h * 0.30);
-    canvas.drawPath(leftTearStripe, _pandaTearStripePaint..strokeWidth = 2.4);
+    // 3. Soft Storybook Russet Tear-Drop Patches (tucked beneath eyes — zero dark wire lines)
+    final Path leftTearPatch = Path()
+      ..moveTo(w * 0.41, h * 0.238)
+      ..cubicTo(w * 0.395, h * 0.258, w * 0.382, h * 0.285, w * 0.388, h * 0.305)
+      ..cubicTo(w * 0.402, h * 0.308, w * 0.418, h * 0.282, w * 0.422, h * 0.242)
+      ..close();
+    canvas.drawPath(leftTearPatch, _pandaTearPatchPaint);
 
-    final Path rightTearStripe = Path()
-      ..moveTo(w * 0.60, h * 0.22)
-      ..quadraticBezierTo(w * 0.62, h * 0.26, w * 0.63, h * 0.30);
-    canvas.drawPath(rightTearStripe, _pandaTearStripePaint..strokeWidth = 2.4);
+    final Path rightTearPatch = Path()
+      ..moveTo(w * 0.59, h * 0.238)
+      ..cubicTo(w * 0.605, h * 0.258, w * 0.618, h * 0.285, w * 0.612, h * 0.305)
+      ..cubicTo(w * 0.598, h * 0.308, w * 0.582, h * 0.282, w * 0.578, h * 0.242)
+      ..close();
+    canvas.drawPath(rightTearPatch, _pandaTearPatchPaint);
 
     // 4. Expressive Hazel / Amber Eyes with Specular Catchlights & Blinking
     final Offset leftEyeCenter = Offset(w * 0.42, h * 0.215);
@@ -1214,19 +1328,18 @@ class AnimalFluidVesselPainter extends CustomPainter {
         // Deep espresso eye base
         canvas.drawCircle(eyeCenter, eyeRadius, _pandaEyeBasePaint);
 
-        // Luminous Hazel/Amber Iris Radial Gradient
-        final Paint irisPaint = Paint()
-          ..shader = const RadialGradient(
-            colors: [
-              Color(0xFFFFB74D),
-              Color(0xFFD84315),
-              Color(0xFF3E2723),
-            ],
-            stops: [0.2, 0.7, 1.0],
-          ).createShader(
-            Rect.fromCircle(center: eyeCenter, radius: eyeRadius * 0.85),
-          );
-        canvas.drawCircle(eyeCenter, eyeRadius * 0.85, irisPaint);
+        // Luminous Hazel/Amber Iris Radial Gradient (reuses pre-allocated _pandaIrisPaint)
+        _pandaIrisPaint.shader = const RadialGradient(
+          colors: [
+            Color(0xFFFFB74D),
+            Color(0xFFD84315),
+            Color(0xFF3E2723),
+          ],
+          stops: [0.2, 0.7, 1.0],
+        ).createShader(
+          Rect.fromCircle(center: eyeCenter, radius: eyeRadius * 0.85),
+        );
+        canvas.drawCircle(eyeCenter, eyeRadius * 0.85, _pandaIrisPaint);
 
         // Dark obsidian pupil
         canvas.drawCircle(eyeCenter, eyeRadius * 0.48, _pandaEyePupilPaint);
@@ -1349,14 +1462,26 @@ class AnimalFluidVesselPainter extends CustomPainter {
       canvas.drawPath(ringPath, _pandaTailRingPaint);
     }
 
-    // 7. Chest Fur Collar Accent
-    final Path chestFur = Path()
-      ..moveTo(w * 0.40, h * 0.38)
-      ..quadraticBezierTo(w * 0.50, h * 0.43, w * 0.60, h * 0.38);
-    _pandaTailRingPaint
-      ..color = const Color(0x44FFFFFF)
-      ..strokeWidth = 1.8;
-    canvas.drawPath(chestFur, _pandaTailRingPaint);
+    // 7. Soft Neck Ruff Collar & Storybook Tucked Forepaws (prevents harsh horizontal neck cutoff)
+    final Path chinCollarRuff = Path()
+      ..moveTo(w * 0.34, h * 0.355)
+      ..cubicTo(w * 0.42, h * 0.415, w * 0.58, h * 0.415, w * 0.66, h * 0.355)
+      ..cubicTo(w * 0.60, h * 0.39, w * 0.40, h * 0.39, w * 0.34, h * 0.355)
+      ..close();
+    canvas.drawPath(chinCollarRuff, _pandaWhiteFurPaint);
+
+    // Tucked espresso front paws resting gently over tummy contour
+    for (final pawCenter in [Offset(w * 0.345, h * 0.49), Offset(w * 0.655, h * 0.49)]) {
+      canvas.drawOval(
+        Rect.fromCenter(center: pawCenter, width: w * 0.11, height: h * 0.068),
+        _pandaForepawPaint,
+      );
+      canvas.drawCircle(
+        pawCenter + Offset(0, h * 0.008),
+        w * 0.018,
+        _pandaPawPadPaint,
+      );
+    }
   }
 
   // =========================================================================
@@ -2276,6 +2401,16 @@ class AnimalFluidVesselPainter extends CustomPainter {
     Size size,
     List<Offset> surfacePoints,
   ) {
+    if (StorybookReferencePainters.tryDrawExterior(
+      canvas,
+      size,
+      animalId,
+      time,
+      reducedMotion,
+    )) {
+      return;
+    }
+
     switch (animalId) {
       case 'capybara':
         _drawCapybaraExteriorDetails(canvas, size, surfacePoints);
@@ -2305,19 +2440,46 @@ class AnimalFluidVesselPainter extends CustomPainter {
         _drawSnowLeopardExteriorDetails(canvas, size);
         break;
       case 'red_panda':
-      default:
         _drawRedPandaExteriorDetails(canvas, size);
+        break;
+      default:
+        if (!ComposableSpeciesPainter.tryDrawArchetypeExterior(
+          canvas,
+          size,
+          animalId,
+          time,
+          reducedMotion,
+        )) {
+          StorybookReferencePainters.drawGenericStorybookFacialDetails(
+            canvas,
+            size,
+            time,
+            reducedMotion,
+          );
+        }
         break;
     }
   }
 
   @override
   bool shouldRepaint(covariant AnimalFluidVesselPainter oldDelegate) {
-    return oldDelegate.fillFraction != fillFraction ||
+    if (oldDelegate.fillFraction != fillFraction ||
         oldDelegate.time != time ||
         oldDelegate.stratifiedLayers.length != stratifiedLayers.length ||
         oldDelegate.reducedMotion != reducedMotion ||
         oldDelegate.animalId != animalId ||
-        oldDelegate.interactionPulse != interactionPulse;
+        oldDelegate.equippedAccessoryId != equippedAccessoryId ||
+        oldDelegate.interactionPulse != interactionPulse) {
+      return true;
+    }
+    for (int i = 0; i < stratifiedLayers.length; i++) {
+      if (oldDelegate.stratifiedLayers[i].beverage.id !=
+              stratifiedLayers[i].beverage.id ||
+          oldDelegate.stratifiedLayers[i].fractionOfTotal !=
+              stratifiedLayers[i].fractionOfTotal) {
+        return true;
+      }
+    }
+    return false;
   }
 }

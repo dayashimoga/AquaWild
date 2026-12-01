@@ -62,6 +62,75 @@ class ExoticAnimal {
         return '🦒';
       case 'arctic_narwhal':
         return '🐋';
+      case 'grizzly_bear':
+        return '🐻';
+      case 'hawksbill_sea_turtle':
+        return '🐢';
+      case 'bengal_tiger':
+        return '🐯';
+      case 'mallard_duck':
+        return '🦆';
+      case 'scarlet_macaw':
+      case 'kakapo_owl_parrot':
+      case 'resplendent_quetzal':
+        return '🦜';
+      case 'keel_billed_toucan':
+      case 'azure_kingfisher':
+      case 'ruby_throated_hummingbird':
+      case 'atlantic_puffin':
+        return '🪶';
+      case 'greater_flamingo':
+      case 'grey_crowned_crane':
+        return '🦩';
+      case 'snowy_owl':
+        return '🦉';
+      case 'indian_peacock':
+        return '🦚';
+      case 'koala':
+        return '🐨';
+      case 'giant_panda':
+        return '🐼';
+      case 'fennec_fox':
+        return '🦊';
+      case 'platypus':
+        return '🦫';
+      case 'harp_seal':
+      case 'manatee':
+        return '🦭';
+      case 'green_iguana':
+        return '🦎';
+      case 'red_kangaroo':
+        return '🦘';
+      case 'toco_toucan':
+      case 'bali_starling':
+      case 'golden_pheasant':
+      case 'mandarin_duck':
+      case 'sulphur_cockatoo':
+      case 'belted_kingfisher':
+      case 'kiwi_bird':
+        return '🐦';
+      case 'barn_owl':
+        return '🦉';
+      case 'secretary_bird':
+        return '🦩';
+      case 'peregrine_falcon':
+        return '🦅';
+      case 'beluga_whale':
+        return '🐳';
+      case 'clouded_leopard':
+        return '🐆';
+      case 'okapi':
+      case 'quokka':
+      case 'sunda_pangolin':
+      case 'african_painted_dog':
+        return '🐾';
+      case 'river_otter':
+        return '🦦';
+      case 'spotted_eagle_ray':
+      case 'manta_ray':
+        return '🐟';
+      case 'emperor_tamarin':
+        return '🐒';
       default:
         return '🐾';
     }

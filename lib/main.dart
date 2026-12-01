@@ -1,14 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'src/core/constants/app_constants.dart';
 import 'src/core/router/app_router.dart';
 import 'src/core/theme/theme_mode_notifier.dart';
+import 'src/data/repositories/local_hydration_repository.dart';
+import 'src/presentation/controllers/hydration_controller.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences? prefs;
+  try {
+    prefs = await SharedPreferences.getInstance();
+  } catch (_) {}
+
   runApp(
-    const ProviderScope(
-      child: AquaWildApp(),
+    ProviderScope(
+      overrides: prefs == null
+          ? const []
+          : [
+              hydrationRepositoryProvider.overrideWithValue(
+                LocalHydrationRepository(prefs),
+              ),
+            ],
+      child: const AquaWildApp(),
     ),
   );
 }

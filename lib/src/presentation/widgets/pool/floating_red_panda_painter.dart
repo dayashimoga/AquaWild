@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../domain/models/wildlife_species_v3.dart';
 
 /// Highly detailed anatomically accurate vector painter rendering:
 /// - Ruby the Red Panda (*Ailurus fulgens*) reclining naturally in crystal-clear water
@@ -23,6 +24,9 @@ class FloatingRedPandaPainter extends CustomPainter {
   final double reactionPulse; // 0.0 to 1.0 for affectionate squint & smile flare
   final double verticalSquash; // Squash/stretch ratio for anticipation & landing (1.0 = normal)
   final bool isFacingLeft; // Horizontal facing direction based on locomotion trajectory
+  final WildlifeGait activeGait; // Current 6-gait state driving water rim & limb articulation
+  final double gaitCyclePhase; // Continuous stride / paddle cycle angle
+  final double altitude; // Elevation for shadow parallax separation during hops/walks
 
   // Reusable paints to ensure 120 FPS performance with zero per-frame GC allocations
   final Paint _shadowPaint = Paint()
@@ -74,6 +78,9 @@ class FloatingRedPandaPainter extends CustomPainter {
     this.reactionPulse = 0.0,
     this.verticalSquash = 1.0,
     this.isFacingLeft = false,
+    this.activeGait = WildlifeGait.swimming,
+    this.gaitCyclePhase = 0.0,
+    this.altitude = 0.0,
   });
 
   @override
@@ -96,8 +103,10 @@ class FloatingRedPandaPainter extends CustomPainter {
       canvas.scale(1.0 / math.sqrt(safeSquash), safeSquash);
     }
 
-    // 2. Submerged Water Contact & Wet Rim
-    _drawWaterlinePerimeter(canvas);
+    // 2. Submerged Water Contact & Wet Rim (softens during shoreline walk/rest)
+    if (activeGait == WildlifeGait.swimming || activeGait == WildlifeGait.observing) {
+      _drawWaterlinePerimeter(canvas);
+    }
 
     // 3. Luxurious 12-Ringed Plush Tail (Curling naturally across pool surface)
     _drawPlushRingedTail(canvas);
@@ -270,15 +279,26 @@ class FloatingRedPandaPainter extends CustomPainter {
   }
 
   void _drawForelimbs(Canvas canvas) {
-    // Left front paw resting comfortably on water
+    final double strokeOffsetY = (activeGait == WildlifeGait.swimming || activeGait == WildlifeGait.walking)
+        ? math.sin(gaitCyclePhase) * 4.5
+        : 0.0;
+    final double strokeOffsetX = (activeGait == WildlifeGait.swimming || activeGait == WildlifeGait.walking)
+        ? math.cos(gaitCyclePhase) * 2.5
+        : 0.0;
+
+    // Left front paw with live paddle/stride offset
     canvas.drawOval(
-      Rect.fromCenter(center: const Offset(-32, 10), width: 22, height: 18),
+      Rect.fromCenter(
+        center: Offset(-32 + strokeOffsetX, 10 + strokeOffsetY),
+        width: 22,
+        height: 18,
+      ),
       _limbDarkPaint,
     );
 
     // Left paw pad highlights
     final Paint padPaint = Paint()..color = const Color(0xFF150D0A);
-    canvas.drawCircle(const Offset(-32, 11), 3.5, padPaint);
+    canvas.drawCircle(Offset(-32 + strokeOffsetX, 11 + strokeOffsetY), 3.5, padPaint);
   }
 
   void _drawHeadAndFacialAnatomy(Canvas canvas) {

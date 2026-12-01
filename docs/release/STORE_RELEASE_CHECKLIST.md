@@ -1,8 +1,8 @@
 # AquaWild (HydroFauna) — App Store & Google Play Production Release Checklist
 
-> **Version**: `2.0.0+200`
+> **Version**: `3.0.0+300`
 > **Release Target**: Universal Cross-Platform (Apple App Store, Google Play, Web/PWA, Windows, macOS, Linux)
-> **Release Date**: 2026-11-23
+> **Release Date**: 2026-12-01
 > **Governance Sign-Off**: `release-devops-agent`, `product-agent`, `ux-ui-agent`, `mobile-agent`, `security-agent`, `solution-architect`.
 
 ---
@@ -84,17 +84,17 @@ Experience next-generation hydration with AquaWild (HydroFauna) — where cuttin
 
 ```text
 ================================================================================
-AQUAWILD 2.0.0 RELEASE CERTIFICATION BOARD
+AQUAWILD 3.0.0 RELEASE CERTIFICATION BOARD
 ================================================================================
-[x] Solution Architect: Architecture boundaries, offline sync & Riverpod 3 verified.
-[x] Product Agent: 100% of master requirements and competitive benchmarks fulfilled.
-[x] UX/UI Agent: Hydro-Glass design, responsive breakpoints (320px–4K) verified.
-[x] Animation Agent: 60/120 FPS raster budgets & shallow-water solvers certified.
-[x] Backend Agent: Supabase schema, RLS policies & AI fallback engine certified.
-[x] Mobile Agent: HealthKit / Health Connect manifests & haptics verified.
-[x] Desktop/Web Agent: Keyboard shortcuts, scrollbars & high-DPI certified.
-[x] QA Agent: 302/302 tests passing (100%), zero analyzer warnings.
-[x] Security Agent: OWASP MASVS v2.0 certified, 0 hardcoded secrets.
-[x] Release/DevOps Agent: Git Tag v2.0.0 approved for production release.
+[x] Solution Architect: Clean Architecture (ADRs 001-014), offline rollups & Riverpod 3 verified.
+[x] Product Agent: 56 wildlife/bird species, Weekly Album, Family Pond & Challenges verified.
+[x] UX/UI Agent: 4-tab Hydro-Glass adaptive shell (320px-4K, 200% text scale) verified.
+[x] Animation Agent: 60/120 FPS raster budgets, 6-gait rigs & shallow-water shaders certified.
+[x] Backend Agent: Supabase RLS schema, Family/AR migrations & AI fallback certified.
+[x] Mobile Agent: HealthKit / Health Connect bridges, camera-free AR guardrails & haptics verified.
+[x] Desktop/Web Agent: Web release build (Wasm dry run green), keyboard shortcuts & scrollbars certified.
+[x] QA Agent: 100% test pass rate under `flutter analyze --fatal-infos --fatal-warnings`.
+[x] Security Agent: OWASP MASVS v2.0 certified, Kid-PIN Admin gate enforced, 0 hardcoded secrets.
+[x] Release/DevOps Agent: 6-platform CI/release matrix, Docker & v3.0.0+300 release certified.
 ================================================================================
 ```

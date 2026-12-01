@@ -3,7 +3,9 @@ enum SubscriptionTier {
   free,
   proMonthly,
   proAnnual,
-  proLifetime;
+  proLifetime,
+  collectorsPro,
+  familySanctuary;
 
   String get id {
     switch (this) {
@@ -15,6 +17,10 @@ enum SubscriptionTier {
         return 'aquawild_pro_annual';
       case SubscriptionTier.proLifetime:
         return 'aquawild_pro_lifetime';
+      case SubscriptionTier.collectorsPro:
+        return 'aquawild_collectors_pro';
+      case SubscriptionTier.familySanctuary:
+        return 'aquawild_family_sanctuary';
     }
   }
 
@@ -28,6 +34,10 @@ enum SubscriptionTier {
         return 'AquaWild Pro (Annual)';
       case SubscriptionTier.proLifetime:
         return 'AquaWild Pro (Lifetime)';
+      case SubscriptionTier.collectorsPro:
+        return 'Collector\'s Pro (Annual)';
+      case SubscriptionTier.familySanctuary:
+        return 'Family Sanctuary Plan';
     }
   }
 
@@ -46,6 +56,12 @@ enum SubscriptionTier {
       case 'aquawild_pro_lifetime':
       case 'pro_lifetime':
         return SubscriptionTier.proLifetime;
+      case 'aquawild_collectors_pro':
+      case 'collectors_pro':
+        return SubscriptionTier.collectorsPro;
+      case 'aquawild_family_sanctuary':
+      case 'family_sanctuary':
+        return SubscriptionTier.familySanctuary;
       default:
         return SubscriptionTier.free;
     }
@@ -352,6 +368,32 @@ class ProductSKU {
       priceCents: 799,
       kind: EntitlementKind.seasonalPass,
       badgeText: 'Seasonal Pass',
+    ),
+    ProductSKU(
+      id: 'pack_seasonal_songbirds',
+      title: 'Migratory Songbirds & Macaws Pack',
+      description:
+          'Welcome Scarlet Macaw, Resplendent Quetzal & Sulphur-Crested Cockatoo into your rotating canopy skies (also earnable free via weekly collection!).',
+      priceFormatted: '\$3.99',
+      priceCents: 399,
+      kind: EntitlementKind.animalPack,
+      unlockedAnimalIds: [
+        'scarlet_macaw',
+        'resplendent_quetzal',
+        'sulphur_crested_cockatoo',
+      ],
+      badgeText: '3 Exotic Birds',
+    ),
+    ProductSKU(
+      id: 'pack_polar_seabirds',
+      title: 'Polar Seabirds & Owls Pack',
+      description:
+          'Unlock Atlantic Puffin, Snowy Owl & Azure Kingfisher aerial companions with aurora feather glints.',
+      priceFormatted: '\$3.99',
+      priceCents: 399,
+      kind: EntitlementKind.animalPack,
+      unlockedAnimalIds: ['atlantic_puffin', 'snowy_owl', 'kingfisher'],
+      badgeText: '3 Migratory Birds',
     ),
   ];
 

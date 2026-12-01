@@ -311,6 +311,31 @@ class _PremiumStorefrontModalState extends ConsumerState<PremiumStorefrontModal>
             ],
           ),
         ),
+        const SizedBox(height: 12),
+
+        // Ethical Sanctuary Pledge (No Dark Patterns)
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFF102A43),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: const Color(0xFF26A69A).withValues(alpha: 0.45),
+            ),
+          ),
+          child: const Row(
+            children: [
+              Icon(Icons.verified_user_rounded, color: Color(0xFF26A69A), size: 18),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Ethical Sanctuary Pledge: Every core hydration tool stays free forever; every wildlife species stays earnable via XP.',
+                  style: TextStyle(color: Colors.white70, fontSize: 11),
+                ),
+              ),
+            ],
+          ),
+        ),
         const SizedBox(height: 16),
 
         // Subscription Plans
@@ -323,6 +348,30 @@ class _PremiumStorefrontModalState extends ConsumerState<PremiumStorefrontModal>
           ),
         ),
         const SizedBox(height: 10),
+
+        _buildPlanCard(
+          tier: SubscriptionTier.collectorsPro,
+          title: 'Collector\'s Pro',
+          priceFormatted: '\$24.99 / year',
+          equivalentMonthly: 'All 56 Species, Birds & Biome Harmonies',
+          badgeText: 'COLLECTOR V3',
+          badgeColor: const Color(0xFF80CBC4),
+          isRecommended: false,
+          monetization: monetization,
+        ),
+        const SizedBox(height: 8),
+
+        _buildPlanCard(
+          tier: SubscriptionTier.familySanctuary,
+          title: 'Family Sanctuary Plan',
+          priceFormatted: '\$3.99 / month',
+          equivalentMonthly: 'Up to 6 Household Profiles + Kid Safe Pond',
+          badgeText: 'HOUSEHOLD CO-OP',
+          badgeColor: const Color(0xFF64B5F6),
+          isRecommended: false,
+          monetization: monetization,
+        ),
+        const SizedBox(height: 8),
 
         _buildPlanCard(
           tier: SubscriptionTier.proAnnual,
@@ -672,10 +721,12 @@ class _PremiumStorefrontModalState extends ConsumerState<PremiumStorefrontModal>
   Widget _buildPacksTab(BuildContext context, MonetizationState monetization) {
     final products = monetization.availableProducts;
 
-    return ListView(
+    return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       physics: const BouncingScrollPhysics(),
-      children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         const Text(
           'A La Carte Packs & Seasonal Passes',
           style: TextStyle(
@@ -833,7 +884,8 @@ class _PremiumStorefrontModalState extends ConsumerState<PremiumStorefrontModal>
             ),
           );
         }),
-      ],
+        ],
+      ),
     );
   }
 

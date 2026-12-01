@@ -1,8 +1,11 @@
 import 'package:aquawild/src/domain/models/achievement_badge.dart';
+import 'package:aquawild/src/domain/models/beverage_type.dart';
 import 'package:aquawild/src/domain/models/hydration_entry.dart';
 import 'package:aquawild/src/domain/models/hydration_streak.dart';
+import 'package:aquawild/src/domain/models/sanctuary_quests.dart';
 
-/// Evaluates habit consistency streaks, milestone badges, and XP rewards.
+/// Evaluates habit consistency streaks, milestone badges, rotating challenges,
+/// streak recovery quests, and wildlife synergy buffs.
 class GamificationService {
   /// Evaluates and updates the streak based on target goal achievement.
   HydrationStreak evaluateDailyStreak({
@@ -126,5 +129,70 @@ class GamificationService {
         return badge.copyWith(progressFraction: progress);
       }
     }).toList();
+  }
+
+  /// Evaluates daily and weekly rotating quests from authentic beverage logs.
+  List<RotatingHydrationChallenge> evaluateRotatingChallenges({
+    required List<RotatingHydrationChallenge> currentChallenges,
+    required List<HydrationEntry> todayEntries,
+    required double todayNetMl,
+  }) {
+    final double waterMl = todayEntries
+        .where(
+          (e) =>
+              e.beverage.id == 'pure_water' ||
+              e.beverage.id == 'sparkling_water',
+        )
+        .fold<double>(0.0, (s, e) => s + e.volumeMl);
+
+    final int botanicalCount = todayEntries
+        .where(
+          (e) =>
+              e.beverage.category == BeverageCategory.tea ||
+              e.beverage.category == BeverageCategory.electrolyte ||
+              e.beverage.category == BeverageCategory.juice ||
+              e.beverage.category == BeverageCategory.wellness,
+        )
+        .length;
+
+    final int distinctCount =
+        todayEntries.map((e) => e.beverageId).toSet().length;
+
+    return currentChallenges.map((c) {
+      int value = c.currentValue;
+      switch (c.id) {
+        case 'daily_morning_pure':
+          value = waterMl.round();
+          break;
+        case 'daily_balanced_liters':
+          value = todayNetMl.round();
+          break;
+        case 'daily_botanical_mix':
+          value = botanicalCount;
+          break;
+        case 'weekly_category_variety':
+          value = distinctCount;
+          break;
+      }
+      return c.copyWith(currentValue: value);
+    }).toList();
+  }
+
+  /// Builds contextual Wildlife Synergy Buff linking the active companion and
+  /// today's rotating migratory bird or sanctuary visitor.
+  WildlifeSynergyBuff evaluateWildlifeSynergy({
+    required String companionName,
+    required String visitorName,
+    required String visitorTaxonLabel,
+  }) {
+    return WildlifeSynergyBuff(
+      title: 'Sanctuary Harmony Aura',
+      description:
+          '$companionName paired with visiting $visitorName grants +15% bonding XP on every pure sip.',
+      companionName: companionName,
+      visitorName: visitorName,
+      xpMultiplier: 1.15,
+      iconEmoji: visitorTaxonLabel.toLowerCase().contains('bird') ? '🪶' : '✨',
+    );
   }
 }

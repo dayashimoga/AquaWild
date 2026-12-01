@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'package:aquawild/src/core/services/audio_haptics_service.dart';
+import 'package:aquawild/src/core/services/bio_acoustic_synthesizer.dart';
 import 'package:aquawild/src/domain/models/exotic_animal.dart';
 import 'package:aquawild/src/domain/models/hydration_biome.dart';
 import 'package:aquawild/src/domain/models/monetization_models.dart';
+import 'package:aquawild/src/domain/models/wildlife_catalog_v3.dart';
+import 'package:aquawild/src/domain/models/wildlife_species_v3.dart';
 import 'package:aquawild/src/presentation/controllers/animal_habitat_controller.dart';
 import 'package:aquawild/src/presentation/controllers/biome_controller.dart';
 import 'package:aquawild/src/presentation/controllers/monetization_controller.dart';
@@ -12,8 +15,10 @@ import 'package:aquawild/src/presentation/widgets/monetization/premium_storefron
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+enum _WildlifeTaxonomyFilter { all, birds, mammals, aquaticAndReptiles }
+
 /// Modal sheet to explore, switch, and evolve exotic animal companions and living biomes.
-class BiomeCompanionSelectorSheet extends ConsumerWidget {
+class BiomeCompanionSelectorSheet extends ConsumerStatefulWidget {
   const BiomeCompanionSelectorSheet({super.key});
 
   static Future<void> show(BuildContext context) {
@@ -26,10 +31,20 @@ class BiomeCompanionSelectorSheet extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BiomeCompanionSelectorSheet> createState() =>
+      _BiomeCompanionSelectorSheetState();
+}
+
+class _BiomeCompanionSelectorSheetState
+    extends ConsumerState<BiomeCompanionSelectorSheet> {
+  _WildlifeTaxonomyFilter _filter = _WildlifeTaxonomyFilter.all;
+
+  @override
+  Widget build(BuildContext context) {
     final habitat = ref.watch(animalHabitatProvider);
     final biome = ref.watch(biomeProvider);
     final monetization = ref.watch(monetizationProvider);
+    final catalog = ref.watch(wildlifeCatalogProvider);
     final activeAnimal = habitat.activeAnimal;
     final activeBiome = biome.activeBiome;
 
@@ -47,55 +62,93 @@ class BiomeCompanionSelectorSheet extends ConsumerWidget {
             width: 1.5,
           ),
         ),
-        padding: const EdgeInsets.only(left: 20, right: 20, top: 16, bottom: 20),
-        child: Column(
-          children: [
-            Center(
-              child: Container(
-                width: 44,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(3),
+        padding: const EdgeInsets.only(left: 20, right: 20, top: 16, bottom: 12),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 14),
+              const SizedBox(height: 14),
 
-            // Tab Bar
-            Container(
-              decoration: BoxDecoration(
-                color: const Color(0xFF162947),
-                borderRadius: BorderRadius.circular(16),
+              // Tab Bar
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFF162947),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: TabBar(
+                  indicatorColor: const Color(0xFF00E5FF),
+                  labelColor: const Color(0xFF00E5FF),
+                  unselectedLabelColor: Colors.white60,
+                  tabs: [
+                    Tab(
+                      icon: const Icon(Icons.pets_rounded, size: 18),
+                      text: 'Companions (${catalog.length})',
+                    ),
+                    const Tab(
+                      icon: Icon(Icons.terrain_rounded, size: 18),
+                      text: 'Living Biomes (6)',
+                    ),
+                  ],
+                ),
               ),
-              child: const TabBar(
-                indicatorColor: Color(0xFF00E5FF),
-                labelColor: Color(0xFF00E5FF),
-                unselectedLabelColor: Colors.white60,
-                tabs: [
-                  Tab(icon: Icon(Icons.pets_rounded, size: 18), text: 'Companions (10)'),
-                  Tab(icon: Icon(Icons.terrain_rounded, size: 18), text: 'Living Biomes (6)'),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-            // Tab Views
-            Expanded(
-              child: TabBarView(
-                children: [
-                  // Tab 1: Animal Companions & Evolution Stages
-                  _buildCompanionsTab(context, ref, habitat, activeAnimal, monetization),
+              // Tab Views
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    // Tab 1: Animal Companions & Evolution Stages
+                    _buildCompanionsTab(
+                      context,
+                      ref,
+                      habitat,
+                      activeAnimal,
+                      monetization,
+                      catalog,
+                    ),
 
-                  // Tab 2: Living Biomes Gallery
-                  _buildBiomesTab(context, ref, biome, activeBiome),
-                ],
+                    // Tab 2: Living Biomes Gallery
+                    _buildBiomesTab(context, ref, biome, activeBiome),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  List<WildlifeSpeciesEntry> _applyFilter(List<WildlifeSpeciesEntry> catalog) {
+    switch (_filter) {
+      case _WildlifeTaxonomyFilter.all:
+        return catalog;
+      case _WildlifeTaxonomyFilter.birds:
+        return catalog.where((e) => e.traits.isBird).toList(growable: false);
+      case _WildlifeTaxonomyFilter.mammals:
+        return catalog
+            .where((e) => e.taxonomicClass == TaxonomicClass.mammal)
+            .toList(growable: false);
+      case _WildlifeTaxonomyFilter.aquaticAndReptiles:
+        return catalog
+            .where(
+              (e) =>
+                  e.taxonomicClass == TaxonomicClass.aquatic ||
+                  e.taxonomicClass == TaxonomicClass.amphibian ||
+                  e.taxonomicClass == TaxonomicClass.reptile,
+            )
+            .toList(growable: false);
+    }
   }
 
   Widget _buildCompanionsTab(
@@ -104,9 +157,16 @@ class BiomeCompanionSelectorSheet extends ConsumerWidget {
     AnimalHabitatState habitat,
     ExoticAnimal activeAnimal,
     MonetizationState monetization,
+    List<WildlifeSpeciesEntry> catalog,
   ) {
+    final filtered = _applyFilter(catalog);
+    final birdCount = catalog.where((e) => e.traits.isBird).length;
+    final mammalCount =
+        catalog.where((e) => e.taxonomicClass == TaxonomicClass.mammal).length;
+    final aquaticCount = catalog.length - birdCount - mammalCount;
     return ListView(
       physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: 16),
       children: [
         // Evolution Stage Banner for Active Companion
         InkWell(
@@ -142,20 +202,54 @@ class BiomeCompanionSelectorSheet extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
-                            child: Text(
-                              'Active: ${activeAnimal.name}',
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'ACTIVE COMPANION',
+                                  style: TextStyle(
+                                    color: Color(0xFF00E5FF),
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.8,
+                                  ),
+                                ),
+                                Text(
+                                  activeAnimal.name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(width: 8),
+                          IconButton(
+                            constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                            padding: EdgeInsets.zero,
+                            tooltip: 'Play Sanctuary Call',
+                            icon: const Icon(
+                              Icons.volume_up_rounded,
+                              size: 18,
+                              color: Color(0xFF00E5FF),
+                            ),
+                            onPressed: () {
+                              unawaited(
+                                ref
+                                    .read(bioAcousticSynthesizerProvider)
+                                    .playSpeciesCall(activeAnimal.id),
+                              );
+                            },
+                          ),
+                          const SizedBox(width: 4),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
@@ -252,8 +346,38 @@ class BiomeCompanionSelectorSheet extends ConsumerWidget {
           const SizedBox(height: 14),
         ],
 
-        // 10 Animal Companions Grid/List
-        ...ExoticAnimal.allAnimals.map((animal) {
+        // Taxonomic Filter Pills (All, Exotic Birds, Mammals, Aquatic)
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              _buildTaxonomyFilterChip(
+                label: 'All (${catalog.length})',
+                target: _WildlifeTaxonomyFilter.all,
+              ),
+              const SizedBox(width: 8),
+              _buildTaxonomyFilterChip(
+                label: 'Exotic Birds ($birdCount)',
+                target: _WildlifeTaxonomyFilter.birds,
+              ),
+              const SizedBox(width: 8),
+              _buildTaxonomyFilterChip(
+                label: 'Mammals ($mammalCount)',
+                target: _WildlifeTaxonomyFilter.mammals,
+              ),
+              const SizedBox(width: 8),
+              _buildTaxonomyFilterChip(
+                label: 'Aquatic ($aquaticCount)',
+                target: _WildlifeTaxonomyFilter.aquaticAndReptiles,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // Expanded v3.0 Wildlife & Exotic Birds Roster
+        ...filtered.map((entry) {
+          final animal = entry.animal;
           final isSelected = animal.id == activeAnimal.id;
           final isUnlocked = monetization.isAnimalUnlocked(animal.id, habitat.userXp);
 
@@ -295,9 +419,38 @@ class BiomeCompanionSelectorSheet extends ConsumerWidget {
                 showAura: isSelected || isUnlocked,
                 showBadge: true,
               ),
-              title: Text(
-                animal.name,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+              title: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      animal.name,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                    ),
+                  ),
+                  if (entry.traits.isBird || entry.rarity == SpeciesRarity.rare || entry.rarity == SpeciesRarity.mythic) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: entry.traits.isBird
+                            ? const Color(0x3300E5FF)
+                            : const Color(0x33FFD700),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        entry.traits.isBird ? 'BIRD' : entry.rarity.name.toUpperCase(),
+                        style: TextStyle(
+                          color: entry.traits.isBird
+                              ? const Color(0xFF00E5FF)
+                              : Colors.amberAccent,
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
               subtitle: Text(
                 '${animal.scientificName} • ${animal.nativeHabitat}',
@@ -542,6 +695,7 @@ class BiomeCompanionSelectorSheet extends ConsumerWidget {
   ) {
     return ListView(
       physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: 16),
       children: [
         ...HydrationBiome.allBiomes.map((b) {
           final isSelected = b.id == activeBiome.id;
@@ -603,6 +757,33 @@ class BiomeCompanionSelectorSheet extends ConsumerWidget {
           );
         }),
       ],
+    );
+  }
+
+  Widget _buildTaxonomyFilterChip({
+    required String label,
+    required _WildlifeTaxonomyFilter target,
+  }) {
+    final bool selected = _filter == target;
+    return ChoiceChip(
+      label: Text(
+        label,
+        style: TextStyle(
+          color: selected ? Colors.black : Colors.white70,
+          fontSize: 11,
+          fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+        ),
+      ),
+      selected: selected,
+      selectedColor: const Color(0xFF00E5FF),
+      backgroundColor: const Color(0xFF162947),
+      side: BorderSide(
+        color: selected ? const Color(0xFF00E5FF) : Colors.white12,
+      ),
+      onSelected: (_) {
+        unawaited(AudioHapticsService.playTap());
+        setState(() => _filter = target);
+      },
     );
   }
 }

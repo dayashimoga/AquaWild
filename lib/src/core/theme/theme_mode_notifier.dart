@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'app_theme.dart';
 
 /// Available theme modes in AquaWild
@@ -82,23 +84,55 @@ enum AppThemeMode {
   }
 }
 
-/// State notifier managing the active theme mode
+/// State notifier managing the active theme mode with SharedPreferences persistence
 class ThemeModeNotifier extends Notifier<AppThemeMode> {
+  static const String _prefsKey = 'aquawild_theme_mode_v1';
+  bool _hasUserMutation = false;
+
   @override
   AppThemeMode build() {
+    Future.microtask(() => loadSavedTheme());
     return AppThemeMode.hydroGlass;
+  }
+
+  /// Hydrates the user's persisted theme unless an explicit change occurred first.
+  Future<void> loadSavedTheme() async {
+    if (_hasUserMutation) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!ref.mounted || _hasUserMutation) return;
+      final savedName = prefs.getString(_prefsKey);
+      if (savedName == null || savedName.isEmpty) return;
+      final parsed = AppThemeMode.values.firstWhere(
+        (m) => m.name == savedName,
+        orElse: () => AppThemeMode.hydroGlass,
+      );
+      state = parsed;
+    } catch (_) {}
+  }
+
+  Future<void> _persistTheme(AppThemeMode mode) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_prefsKey, mode.name);
+    } catch (_) {}
   }
 
   /// Sets the explicit theme mode
   void setTheme(AppThemeMode mode) {
+    _hasUserMutation = true;
     state = mode;
+    unawaited(_persistTheme(mode));
   }
 
   /// Cycles to the next theme mode in sequence
   void cycleTheme() {
+    _hasUserMutation = true;
     const values = AppThemeMode.values;
     final nextIndex = (values.indexOf(state) + 1) % values.length;
-    state = values[nextIndex];
+    final nextMode = values[nextIndex];
+    state = nextMode;
+    unawaited(_persistTheme(nextMode));
   }
 
   /// Resolves the effective ThemeData based on the current mode and brightness

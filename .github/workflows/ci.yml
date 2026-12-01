@@ -44,19 +44,26 @@ jobs:
         run: flutter pub get
 
       - name: Enforce Zero-Warning Static Analysis
-        run: flutter analyze --fatal-warnings
+        run: flutter analyze --fatal-infos --fatal-warnings
 
-      - name: Security & Secret Hygiene Scan
+      - name: Security, Secret Hygiene & Universal Platform Scan
         run: |
-          echo "Scanning for hardcoded secrets, unauthorized private keys, or credentials..."
-          if grep -r -E "sk-[a-zA-Z0-9]{32,}" lib/ ; then
-            echo "::error::Hardcoded OpenAI secret key pattern detected!"
+          echo "Scanning lib/ for hardcoded secrets and forbidden dart:io imports..."
+          if grep -r -n -E "sk-[a-zA-Z0-9]{24,}|sk_live_|AIza|eyJhbGci" lib/ ; then
+            echo "::error::Hardcoded secret key or token pattern detected!"
             exit 1
           fi
-          echo "Secret scan passed cleanly. Zero exposed secrets."
+          if grep -r -n "import 'dart:io'" lib/ ; then
+            echo "::error::Forbidden raw dart:io import detected in shared lib/!"
+            exit 1
+          fi
+          echo "Security & universal platform scan passed cleanly."
 
       - name: Execute Full Automated Test Suite
         run: flutter test --coverage
+
+      - name: Verify Web Release Bundle Build
+        run: flutter build web --release --no-pub
 
       - name: Upload Test Coverage LCOV Report
         uses: actions/upload-artifact@v4

@@ -115,12 +115,13 @@ jobs:
           else
             flutter build web --release
           fi
+          tar -czvf aquawild-web.tar.gz -C build/web .
 
       - name: Upload Web Artifact
         uses: actions/upload-artifact@v4
         with:
           name: aquawild-web-bundle
-          path: build/web
+          path: aquawild-web.tar.gz
           retention-days: 30
 
   # =========================================================================
@@ -320,6 +321,7 @@ jobs:
           files: |
             release-artifacts/aquawild-android-apk/*.apk
             release-artifacts/aquawild-android-bundle/*.aab
+            release-artifacts/aquawild-web-bundle/*.tar.gz
             release-artifacts/aquawild-ios-build/*.zip
             release-artifacts/aquawild-windows-x64/*.zip
             release-artifacts/aquawild-macos-app/*.zip

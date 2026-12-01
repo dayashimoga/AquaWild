@@ -7,6 +7,7 @@ import '../../../domain/models/admin_portal_models.dart';
 import '../../../domain/models/beverage_type.dart';
 import '../../controllers/admin_portal_controller.dart';
 import '../../controllers/animal_habitat_controller.dart';
+import '../../controllers/family_profiles_controller.dart';
 import '../../controllers/hydration_controller.dart';
 
 /// Navigation tabs available within the Admin Portal.
@@ -51,10 +52,12 @@ class AdminPortalScreen extends ConsumerStatefulWidget {
 class _AdminPortalScreenState extends ConsumerState<AdminPortalScreen> {
   AdminPortalTab _activeTab = AdminPortalTab.overview;
   final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _guardianPinController = TextEditingController();
 
   @override
   void dispose() {
     _searchController.dispose();
+    _guardianPinController.dispose();
     super.dispose();
   }
 
@@ -68,6 +71,75 @@ class _AdminPortalScreenState extends ConsumerState<AdminPortalScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final familyState = ref.watch(familyProfilesProvider);
+    if (familyState.isPinRequiredToSwitchOut) {
+      return Scaffold(
+        backgroundColor: const Color(0xFF0A0F1D),
+        appBar: AppBar(
+          backgroundColor: const Color(0xFF111827),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white70),
+            tooltip: 'Exit Admin Portal',
+            onPressed: () => _handleExit(context),
+          ),
+          title: const Text('Guardian Verification Required'),
+        ),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 380),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    '🔐 Kid Safe Lock Active',
+                    style: TextStyle(
+                      color: Color(0xFFFFB703),
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Enter your Guardian PIN before accessing Admin Portal controls from a child profile.',
+                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: _guardianPinController,
+                    keyboardType: TextInputType.number,
+                    obscureText: true,
+                    maxLength: 6,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      labelText: 'Guardian PIN',
+                      errorText: familyState.errorMessage,
+                      border: const OutlineInputBorder(),
+                      counterText: '',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () {
+                      final ok = ref
+                          .read(familyProfilesProvider.notifier)
+                          .verifyGuardianPin(_guardianPinController.text);
+                      if (ok) {
+                        _guardianPinController.clear();
+                      }
+                    },
+                    child: const Text('Unlock Admin Portal'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     final adminState = ref.watch(adminPortalProvider);
     final isDesktop = MediaQuery.of(context).size.width >= 800;
 

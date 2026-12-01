@@ -1,11 +1,11 @@
 {
-    "name": "aquawild",
-    "short_name": "aquawild",
+    "name": "AquaWild — Living Wildlife Sanctuary",
+    "short_name": "AquaWild",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#081C2E",
+    "theme_color": "#00E5FF",
+    "description": "Cross-Platform AI Hydration & Living Wildlife Sanctuary (55 Species, Fluid Shaders, Family Pond & AR Desk Stage).",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
